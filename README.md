@@ -1,7 +1,7 @@
 # Duelo — plateforme de jeux de société en ligne et de défis compétitifs
 
 Implémentation des cahiers des charges **fonctionnel** et **technique** (v1.0) : PHP 8 (MVC) + MySQL + service temps réel Node.js/Socket.IO, interface responsive.
-Premier jeu intégré : **Puissance 4**.
+Jeux intégrés : **Puissance 4**, **Shi-Fu-Mi** et **Tik Tak Toe** (morpion).
 
 ---
 
@@ -75,7 +75,10 @@ plateforme/
 ├── app/                 MVC : Controllers, Models, Services (logique métier), Middleware, Core
 │   └── Services/        WalletService, PaymentService, MatchmakingService, GameService,
 │                        RewardService, ExperienceService, RevancheService, RankingService, SocialService…
-├── games/puissance4/    Module de jeu indépendant : config.php, GameEngine.php, rules.php
+├── games/               Modules de jeu indépendants (config.php, GameEngine.php, rules.php) :
+│   ├── puissance4/      — Puissance 4 (7×6, 30 s/coup)
+│   ├── shifumi/         — Shi-Fu-Mi (choix simultanés secrets, 15 s, révélation serveur)
+│   └── tictactoe/       — Tik Tak Toe (morpion 3×3, 30 s/coup)
 ├── resources/views/     Vues PHP (layouts, partials, pages)
 ├── public/              Point d'entrée (index.php), install.php, assets (css, js), uploads
 ├── routes/              web.php (pages) et api.php (API REST /api/v1)
@@ -85,7 +88,8 @@ plateforme/
 └── config/, storage/, .env
 ```
 
-- **Contrat d'un jeu** (`App\Core\GameEngineInterface`) : `initialize`, `validateAction`, `applyAction`, `getState`, `checkResult`, `getResult`. Pour ajouter un jeu : copier `games/puissance4/`, l'enregistrer dans la table `games` + ses files, ajouter son interface JS (voir `games/puissance4/README.md`).
+- **Contrat d'un jeu** (`App\Core\GameEngineInterface`) : `initialize`, `validateAction`, `applyAction`, `getState`, `checkResult`, `getResult`. Pour ajouter un jeu : copier `games/puissance4/`, l'enregistrer dans la table `games` + ses files, ajouter son interface JS (voir `games/puissance4/README.md`). Deux hooks optionnels étendent le contrat pour les minuteurs : `onTimeout()` (règle d'expiration propre, ex. Shi-Fu-Mi) et `nextDeadline()` (échéance conservée au lieu d'être repoussée). Le client est piloté par un adaptateur `window.MatchGame` (`public/assets/js/games/<slug>.js`) chargé avant `match.js` ; les hooks `canPlay`, `build`, `render`, `banner`, `reason`, `drawReason` y sont reconnus.
+- **Ajout d'un jeu sur une base existante** : exécuter le seeder correspondant (ex. `database/seeders/003_shifumi_tictactoe.sql`, idempotent — aucun changement de schéma nécessaire, l'état de partie est un JSON générique dans `match_states`).
 - **Sécurité** : requêtes préparées, validation serveur, CSRF sur toutes les écritures API, mots de passe hashés, uploads contrôlés (type réel, taille, nom aléatoire, exécution interdite), débits/crédits uniquement par les services (références uniques, transactions, verrous de lignes), le client n'envoie que le numéro de colonne : tour, règles, minuteur et résultat sont décidés par le serveur.
 - **Écarts assumés avec le CDC technique** : le modèle `Match` s'appelle `GameMatch` (`match` est un mot réservé en PHP 8) ; l'envoi d'avatar utilise `POST /users/me/avatar` (PHP n'analyse pas le multipart en `PUT`) ; les événements `game:action*` transitent par l'API REST (validation serveur) et non par le socket ; réinitialisation du mot de passe par e-mail hors périmètre, comme prévu.
 

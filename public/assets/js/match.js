@@ -1,10 +1,12 @@
-/* Espace de jeu : pré-session → session (plateau synchronisé, minuteur serveur) → résultat + revanche */
+/* Espace de jeu : pré-session → session (plateau synchronisé, minuteur serveur) → résultat + revanche
+   Le plateau et les actions sont délégués à l'adaptateur du jeu : window.MatchGame (js/games/<slug>.js). */
 (() => {
   'use strict';
   const { api, toast, RT, D, fmt, esc, icon, url, refreshMe, goMatch, confirm: ask } = window.Duelo;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const root = $('#match'); if (!root) return;
+  const G = window.MatchGame || null;
   const id = +root.dataset.matchId, me = D.user.id;
   const el = { p1: $('#p1'), p2: $('#p2'), board: $('#board'), banner: $('#turnBanner'), bar: $('#timerBar'), time: $('#timerText'), timer: $('.turn-timer'),
     conn: $('#connInfo'), pot: $('#potAmount'), potSub: $('#potSub'), intro: $('#intro'), result: $('#result'), pop: $('#rematchPop'), abandon: $('#abandonBtn') };
@@ -66,56 +68,37 @@
   function renderBanner() {
     const st = S.match.status, b = el.banner; b.classList.remove('is-mine');
     if (st === 'starting') b.textContent = 'La partie va commencer…';
-    else if (st === 'playing') { if (S.turn_user_id === me) { b.textContent = 'À vous de jouer !'; b.classList.add('is-mine'); } else b.textContent = `Au tour de ${opp().username}…`; }
+    else if (st === 'playing') {
+      if (G && G.banner) {
+        const t = G.banner(S, me, opp());
+        if (t) { b.textContent = t; b.classList.toggle('is-mine', canPlay()); return; }
+      }
+      if (S.turn_user_id === me) { b.textContent = 'À vous de jouer !'; b.classList.add('is-mine'); } else b.textContent = `Au tour de ${opp().username}…`;
+    }
     else b.textContent = 'Partie terminée';
   }
 
-  /* ---------------- plateau ---------------- */
+  /* ---------------- plateau (adaptateur du jeu) ---------------- */
   function buildBoard() {
     built = true; el.board.innerHTML = '';
-    const col = mine() && mine().index === 1 ? 'var(--gold)' : 'var(--ruby)';
-    for (let c = 0; c < 7; c++) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'col'; b.dataset.c = c; b.setAttribute('aria-label', `Colonne ${c + 1}`);
-      for (let r = 0; r < 6; r++) { const cell = document.createElement('div'); cell.className = 'cell'; cell.dataset.r = r; b.appendChild(cell); }
-      const showPrev = () => { if (b.disabled) return; const cell = lowestEmpty(c); if (cell) { cell.style.setProperty('--pv', col); cell.classList.add('preview'); } };
-      const hidePrev = () => $$('.cell.preview', el.board).forEach((x) => x.classList.remove('preview'));
-      b.addEventListener('pointerenter', showPrev); b.addEventListener('pointerleave', hidePrev); b.addEventListener('focus', showPrev); b.addEventListener('blur', hidePrev);
-      b.addEventListener('click', () => play(c));
-      b.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = $$('.col', el.board)[c + (e.key === 'ArrowRight' ? 1 : -1)]; if (n) { e.preventDefault(); n.focus(); } }
-      });
-      el.board.appendChild(b);
-    }
-  }
-  function lowestEmpty(c) {
-    const cells = $$('.cell', $$('.col', el.board)[c]);
-    for (let r = 5; r >= 0; r--) if (!cells[r].firstElementChild) return cells[r];
-    return null;
+    if (G && G.build) { G.build(el.board, ctx); }
   }
   function renderBoard(first) {
-    const st = S.state, cols = $$('.col', el.board);
-    const win = new Set((st.line || []).map((x) => x.join(',')));
-    cols.forEach((col, c) => {
-      $$('.cell', col).forEach((cell, r) => {
-        const v = st.board[r][c]; let d = cell.firstElementChild;
-        if (v && !d) { d = document.createElement('span'); d.className = `disc disc-${v}${first ? ' still' : ''}`; d.style.setProperty('--row', r); cell.appendChild(d); }
-        if (d) {
-          d.classList.toggle('last', !!st.last && st.last[0] === r && st.last[1] === c);
-          d.classList.toggle('win', win.has(r + ',' + c));
-        }
-      });
-      col.disabled = !canPlay() || st.board[0][c] !== 0;
-    });
+    if (G && G.render) { G.render(S.state, first, el.board, ctx); }
   }
-  function canPlay() { return S && S.match.status === 'playing' && S.turn_user_id === me && !busy && now() >= S.match.starts_at_ms; }
-  async function play(c) {
+  function canPlay() {
+    return S && S.match.status === 'playing' && !busy && now() >= S.match.starts_at_ms
+      && (G && G.canPlay ? G.canPlay(S, me) : S.turn_user_id === me);
+  }
+  async function play(action) {
     if (!canPlay()) return;
-    busy = true; $$('.col', el.board).forEach((x) => (x.disabled = true));
-    try { apply(await api(`/matches/${id}/action`, { method: 'POST', body: { column: c } })); }
+    busy = true;
+    if (G && G.render) G.render(S.state, false, el.board, ctx);
+    try { apply(await api(`/matches/${id}/action`, { method: 'POST', body: action })); }
     catch (e) { toast('err', 'Coup refusé', e.message); await load(); }
     finally { busy = false; renderBoard(false); }
   }
-  document.addEventListener('keydown', (e) => { if (/^[1-7]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.target.closest('input,textarea')) play(+e.key - 1); });
+  const ctx = { id, me, now, canPlay, play, opp, mine, $$ };
 
   /* ---------------- pré-session ---------------- */
   function showIntro() {
@@ -168,11 +151,11 @@
   /* ---------------- résultat ---------------- */
   function reasonText(o) {
     const m = S.match, op = opp().username, r = o.result, why = m.end_reason;
-    if (r === 'draw') return 'La grille est pleine : égalité parfaite.';
+    if (r === 'draw') return G && G.drawReason ? G.drawReason(S) : 'La grille est pleine : égalité parfaite.';
     if (why === 'abandon') return r === 'win' ? `${op} a abandonné la partie.` : 'Vous avez abandonné la partie.';
     if (why === 'timeout') return r === 'win' ? `${op} n'a pas joué dans le temps imparti.` : 'Votre temps de réflexion est écoulé.';
     if (why === 'disconnect') return r === 'win' ? `${op} ne s'est pas reconnecté à temps.` : 'Vous ne vous êtes pas reconnecté à temps.';
-    return r === 'win' ? 'Quatre jetons alignés. Bien joué !' : `${op} a aligné quatre jetons.`;
+    return G && G.reason ? G.reason(r, op) : (r === 'win' ? 'Bien joué !' : `${op} l'a emporté.`);
   }
   function showResult() {
     const o = S.outcome; if (!o) return;

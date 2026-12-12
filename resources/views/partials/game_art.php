@@ -17,6 +17,29 @@ switch ($slug):
         }
         echo '</svg>';
         break;
+    case 'tictactoe':
+        $marks = [['X', 0, 0], ['X', 0, 1], ['X', 0, 2], ['O', 1, 0], ['O', 1, 2], ['X', 2, 0], ['O', 2, 2]];
+        echo '<svg class="' . e($cls) . '" viewBox="0 0 300 260" role="img" aria-label="Grille de morpion"><rect x="40" y="10" width="220" height="240" rx="18" class="art-board"/>';
+        echo '<path d="M140 25v210M200 25v210M55 95h190M55 160h190" class="art-ttt-grid"/>';
+        foreach ($marks as [$m, $r, $c]) {
+            $cx = 97 + $c * 60;
+            $cy = 53 + $r * 65;
+            if ($m === 'X') {
+                echo '<path d="M' . ($cx - 14) . ' ' . ($cy - 14) . 'l28 28M' . ($cx + 14) . ' ' . ($cy - 14) . 'l-28 28" class="art-ttt-x"/>';
+            } else {
+                echo '<circle cx="' . $cx . '" cy="' . $cy . '" r="17" class="art-ttt-o"/>';
+            }
+        }
+        echo '</svg>';
+        break;
+    case 'shifumi':
+        echo '<svg class="' . e($cls) . '" viewBox="0 0 300 220" role="img" aria-label="Pierre, Papier, Ciseaux"><rect x="14" y="30" width="120" height="120" rx="24" class="art-board"/>';
+        echo '<rect x="166" y="30" width="120" height="120" rx="24" class="art-board"/>';
+        echo '<circle cx="74" cy="90" r="30" class="art-gold"/><circle cx="74" cy="90" r="18" class="art-ring"/>';
+        echo '<rect x="196" y="60" width="60" height="60" rx="10" class="art-ruby" transform="rotate(-8 226 90)"/>';
+        echo '<text x="150" y="200" text-anchor="middle" font-family="inherit" font-size="26" font-weight="800" class="art-suit">✊ ✂️ 📄</text>';
+        echo '</svg>';
+        break;
     case 'awale':
         echo '<svg class="' . e($cls) . '" viewBox="0 0 300 200" role="img" aria-label="Plateau d\'Awalé"><rect x="8" y="30" width="284" height="140" rx="30" class="art-wood"/>';
         for ($r = 0; $r < 2; $r++) {

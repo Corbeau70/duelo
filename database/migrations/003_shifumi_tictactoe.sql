@@ -1,0 +1,23 @@
+-- =============================================================================
+-- DUELO — Migration 003 : jeux Shi-Fu-Mi et Tik Tak Toe
+-- À exécuter manuellement sur une base déjà installée (après 002_schema.sql).
+-- =============================================================================
+--
+-- AUCUNE MODIFICATION DE SCHÉMA N'EST REQUISE.
+--
+-- Les deux nouveaux jeux réutilisent intégralement l'architecture existante :
+--   * `games` / `queues`                     : catalogue et files d'attente F → S ;
+--   * `matches` / `match_players`            : confrontations et participants ;
+--   * `match_states` (state_data JSON)       : état de la partie (grille, choix,
+--     tours), validé et appliqué côté serveur par le moteur du module ;
+--   * `turn_deadline` + tick (cron/GameService) : minuteurs et forfaits, sans
+--     nouveau champ ;
+--   * revanches, stats, saisons, portefeuilles : inchangés.
+--
+-- Les données initiales (jeux, files, règles) sont fournies dans :
+--   database/seeders/003_shifumi_tictactoe.sql
+--
+-- Ce fichier ne contient donc aucune instruction DDL : il documente l'absence
+-- de changement de structure pour cette migration.
+-- =============================================================================
+SELECT 'Migration 003 (Shi-Fu-Mi + Tik Tak Toe) : aucune modification de schéma requise.' AS message;

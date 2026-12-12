@@ -82,7 +82,7 @@ final class GameService
             Database::run(
                 'INSERT INTO match_states (match_id, state_data, current_turn_user_id, turn_deadline, version, updated_at)
                  VALUES (?, ?, ?, ?, 1, ?)',
-                [$matchId, json_encode($state), $order[0], Util::after($pre + (int) $cfg['turn_seconds']), $now]
+                [$matchId, json_encode($state), self::nextTurnUser($state), Util::after($pre + (int) $cfg['turn_seconds']), $now]
             );
             return $matchId;
         });
@@ -228,9 +228,23 @@ final class GameService
             $over = $engine->checkResult($new);
             $next = $over ? null : self::nextTurnUser($new);
 
+            // Échéance du prochain coup : le moteur peut imposer sa propre règle
+            // (ex. Shi-Fu-Mi : fenêtre de choix unique non repoussée par le 1er coup).
+            $deadline = Util::after((int) $cfg['turn_seconds']);
+            if (method_exists($engine, 'nextDeadline')) {
+                $kept = $engine->nextDeadline(
+                    $new,
+                    (int) $cfg['turn_seconds'],
+                    $st['turn_deadline'] !== null ? Util::ts($st['turn_deadline']) : null
+                );
+                if ($kept !== null) {
+                    $deadline = gmdate('Y-m-d H:i:s', $kept);
+                }
+            }
+
             Database::run(
                 'UPDATE match_states SET state_data = ?, current_turn_user_id = ?, turn_deadline = ?, version = version + 1, updated_at = ? WHERE match_id = ?',
-                [json_encode($new), $next, Util::after((int) $cfg['turn_seconds']), Util::now(), $matchId]
+                [json_encode($new), $next, $deadline, Util::now(), $matchId]
             );
             if ($over) {
                 $res = $engine->getResult($new);
@@ -314,10 +328,25 @@ final class GameService
             if ($stale) {
                 // Déconnexion : le joueur absent (ou, si les deux le sont, celui dont c'est le tour) est déclaré forfait
                 $loser = (count($stale) === 1) ? $stale[0] : $current;
-                RewardService::settle($matchId, 'forfeit', self::opponentOf($matchId, $loser), 'disconnect');
+                if ($loser > 0) {
+                    RewardService::settle($matchId, 'forfeit', self::opponentOf($matchId, $loser), 'disconnect');
+                } else {
+                    // Phase simultanée sans tour unique (ex. Shi-Fu-Mi) : égalité
+                    RewardService::settle($matchId, 'draw', null, 'disconnect');
+                }
             } elseif ($m['status'] === 'playing' && Util::ts($st['turn_deadline']) < $now) {
-                // Chronomètre de tour expiré : règle du jeu (par défaut, forfait)
-                RewardService::settle($matchId, 'forfeit', self::opponentOf($matchId, $current), 'timeout');
+                // Chronomètre expiré : le moteur peut appliquer sa propre règle
+                // (ex. Shi-Fu-Mi), sinon forfait du joueur dont c'était le tour.
+                $engine = self::engine($m['module_path']);
+                $res = null;
+                if (method_exists($engine, 'onTimeout')) {
+                    $res = $engine->onTimeout(json_decode($st['state_data'], true));
+                }
+                if ($res !== null) {
+                    RewardService::settle($matchId, $res['result'] === 'draw' ? 'draw' : 'win', $res['winner_id'], 'timeout');
+                } else {
+                    RewardService::settle($matchId, 'forfeit', self::opponentOf($matchId, $current), 'timeout');
+                }
             }
         });
     }
