@@ -2,14 +2,15 @@
    Choix simultanés et secrets : Pierre 🪨 / Papier 📄 / Ciseaux ✂️, révélation serveur. */
 (() => {
   'use strict';
-  const GLYPHS = { rock: '🪨', paper: '📄', scissors: '✂️' };
-  const NAMES = { rock: 'Pierre', paper: 'Papier', scissors: 'Ciseaux' };
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const GLYPHS = { rock: '🪨', paper: '📄', scissors: '✂️', abandon: '🏳️' };
+  const NAMES = { rock: 'Pierre', paper: 'Papier', scissors: 'Ciseaux', abandon: 'Abandon' };
   const KEYS = ['rock', 'paper', 'scissors'];
   let board = null, ctx = null, revealed = false;
 
   const seat = (S, me) => (S.state.my_seat || (S.players.find((p) => p.id === me) || {}).index || 0);
   const myChoice = (S, me) => S.state.choices[String(seat(S, me))] || null;
-  const oppSeat = (S, me) => seat(S, me) === 1 ? '2' : '1';
 
   window.MatchGame = {
     canPlay(S, me) { return !S.state.finished && !myChoice(S, me); },

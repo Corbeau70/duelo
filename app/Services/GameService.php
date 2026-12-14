@@ -307,7 +307,10 @@ final class GameService
         }
 
         Database::transaction(function () use ($matchId, $reconnect) {
-            $m = Database::one('SELECT * FROM matches WHERE id = ? FOR UPDATE', [$matchId]);
+            $m = Database::one(
+                'SELECT m.*, g.module_path FROM matches m JOIN games g ON g.id = m.game_id WHERE m.id = ? FOR UPDATE',
+                [$matchId]
+            );
             if (!$m || !in_array($m['status'], ['starting', 'playing'], true)) {
                 return;
             }
@@ -336,13 +339,21 @@ final class GameService
                 }
             } elseif ($m['status'] === 'playing' && Util::ts($st['turn_deadline']) < $now) {
                 // Chronomètre expiré : le moteur peut appliquer sa propre règle
-                // (ex. Shi-Fu-Mi), sinon forfait du joueur dont c'était le tour.
+                // (ex. Shi-Fu-Mi : coup « abandon » par défaut), sinon forfait du
+                // joueur dont c'était le tour.
                 $engine = self::engine($m['module_path']);
                 $res = null;
                 if (method_exists($engine, 'onTimeout')) {
                     $res = $engine->onTimeout(json_decode($st['state_data'], true));
                 }
                 if ($res !== null) {
+                    if (isset($res['state'])) {
+                        // L'état résolu est persisté : la révélation reste visible des deux côtés.
+                        Database::run(
+                            'UPDATE match_states SET state_data = ?, current_turn_user_id = NULL, version = version + 1, updated_at = ? WHERE match_id = ?',
+                            [json_encode($res['state']), Util::now(), $matchId]
+                        );
+                    }
                     RewardService::settle($matchId, $res['result'] === 'draw' ? 'draw' : 'win', $res['winner_id'], 'timeout');
                 } else {
                     RewardService::settle($matchId, 'forfeit', self::opponentOf($matchId, $current), 'timeout');

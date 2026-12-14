@@ -7,7 +7,7 @@
 -- 1) Jeux (module_path = dossier du module, cf. games/<slug>/README)
 INSERT INTO games (name, slug, description, category, min_players, max_players, average_duration, rules, module_path, status, created_at)
 SELECT 'Shi-Fu-Mi', 'shifumi',
-       'Pierre, Papier ou Ciseaux : un seul choix, une fenêtre de 15 secondes, révélation simultanée. Le duel le plus direct de la plateforme.',
+       'Pierre, Papier ou Ciseaux : un seul choix, une fenêtre de 60 secondes, révélation simultanée. Le duel le plus direct de la plateforme.',
        'Jeux de réflexion', 2, 2, 3,
        'Règles installées avec le module du jeu.', 'games/shifumi', 'active', UTC_TIMESTAMP()
 WHERE NOT EXISTS (SELECT 1 FROM games WHERE slug = 'shifumi');
@@ -27,14 +27,21 @@ Déroulement
 Les deux joueurs choisissent leur coup en même temps, sans jamais voir celui de l''autre. Les trois choix sont toujours affichés à l''écran : cliquez sur Pierre, Papier ou Ciseaux pour verrouiller votre coup.
 
 Chronomètre
-Vous disposez de 15 secondes pour choisir. Une fois validé, votre coup est verrouillé : impossible de le modifier. Il reste secret jusqu''à la révélation.
+Vous disposez de 60 secondes pour choisir. Une fois validé, votre coup est verrouillé : impossible de le modifier. Il reste secret jusqu''à la révélation.
 
 Révélation
 Dès que les deux coups sont posés, ils sont révélés simultanément et le serveur désigne le gagnant, ou prononce l''égalité si les coups sont identiques.
 
 Expiration
-Si le délai expire sans que vous ayez choisi, vous perdez la manche par forfait. Si aucun des deux joueurs n''a choisi, la partie est nulle et chacun récupère son engagement.'
+Si le délai expire sans que vous ayez choisi, le coup « abandon » vous est attribué automatiquement : il perd face à la pierre, au papier et aux ciseaux. Si les deux joueurs sont en abandon, la partie est nulle et chacun récupère son engagement.'
 WHERE slug = 'shifumi' AND rules IN ('', 'Règles installées avec le module du jeu.');
+
+-- Mise à jour des bases déjà seedées avec l''ancienne fenêtre de 15 secondes
+UPDATE games SET description = REPLACE(description, 'une fenêtre de 15 secondes', 'une fenêtre de 60 secondes') WHERE slug = 'shifumi' AND description LIKE '%15 secondes%';
+UPDATE games SET rules = REPLACE(rules, 'Vous disposez de 15 secondes pour choisir.', 'Vous disposez de 60 secondes pour choisir.') WHERE slug = 'shifumi' AND rules LIKE '%15 secondes%';
+UPDATE games SET rules = 'Expiration
+Si le délai expire sans que vous ayez choisi, le coup « abandon » vous est attribué automatiquement : il perd face à la pierre, au papier et aux ciseaux. Si les deux joueurs sont en abandon, la partie est nulle et chacun récupère son engagement.'
+WHERE slug = 'shifumi' AND rules LIKE '%vous perdez la manche par forfait%';
 
 UPDATE games SET rules = 'Objectif
 Aligner trois de vos symboles, à l''horizontale, à la verticale ou en diagonale, sur la grille de 3 × 3 cases.

@@ -85,20 +85,36 @@ check(err($e->validateAction($s2, $P2, [])), 'coup absent refusé');
 // Phase simultanée : aucun tour unique
 check($e->initialize([$P1, $P2])['turn'] === 0, 'état initial sans tour unique');
 
-// Expiration du délai : un seul a choisi => victoire ; aucun => égalité
+// Expiration du délai : coup par défaut « abandon » (inférieur aux trois autres)
+// Un seul a choisi => victoire du choix ; les deux en abandon => égalité.
+check(err($e->validateAction($e->initialize([$P1, $P2]), $P1, ['choice' => 'abandon'])), '« abandon » refusé comme choix manuel');
 $s = $e->initialize([$P1, $P2]);
 $s = $e->applyAction($s, $P1, ['choice' => 'paper']);
 $r = $e->onTimeout($s);
-check($r === ['result' => 'win', 'winner_id' => $P1], 'choix isolé à l expiration => victoire du choix');
+check(($r['result'] ?? null) === 'win' && ($r['winner_id'] ?? null) === $P1, 'choix isolé à l expiration => victoire du choix');
+check(($r['state']['choices']['1'] ?? null) === 'paper' && ($r['state']['choices']['2'] ?? null) === 'abandon', 'état résolu : coup manquant remplacé par « abandon »');
+check($r['state']['finished'] === true && $r['state']['winner'] === 1, 'état résolu : partie terminée, siège 1 gagnant');
 $s = $e->initialize([$P1, $P2]);
 $r = $e->onTimeout($s);
-check($r === ['result' => 'draw', 'winner_id' => null], 'aucun choix à l expiration => égalité');
+check(($r['result'] ?? null) === 'draw' && ($r['winner_id'] ?? null) === null, 'aucun choix à l expiration => deux abandons => égalité');
+check(($r['state']['choices']['1'] ?? null) === 'abandon' && ($r['state']['choices']['2'] ?? null) === 'abandon', 'les deux sièges en « abandon »');
+check($e->onTimeout($r['state']) === null, 'partie déjà résolue : onTimeout neutre');
+// Duels avec abandon (via application directe des deux coups)
+foreach ([['rock', 'abandon', 1], ['paper', 'abandon', 1], ['scissors', 'abandon', 1], ['abandon', 'rock', 2], ['abandon', 'paper', 2], ['abandon', 'scissors', 2], ['abandon', 'abandon', 0]] as [$a, $b, $winner]) {
+    $s = $e->initialize([$P1, $P2]);
+    $s['choices']['1'] = $a; $s['choices']['2'] = $b;
+    $s = $e->applyAction($s, $P1, ['choice' => $a]);
+    $s = $e->applyAction($s, $P2, ['choice' => $b]);
+    $res = $e->getResult($s);
+    $w = $res['winner_id'] === null ? 0 : $res['winner_id'];
+    check($res['result'] === ($winner === 0 ? 'draw' : 'win') && $w === ($winner === 0 ? 0 : ($winner === 1 ? $P1 : $P2)), "abandon : $a vs $b => gagnant attendu");
+}
 
 // Fenêtre de choix unique : le premier coup ne repousse pas l'échéance
 $s = $e->initialize([$P1, $P2]);
 $s = $e->applyAction($s, $P1, ['choice' => 'rock']);
 $deadline = 1700000000;
-check($e->nextDeadline($s, 15, $deadline) === $deadline, 'échéance conservée après le premier choix');
+check($e->nextDeadline($s, 60, $deadline) === $deadline, 'échéance conservée après le premier choix');
 
 /* ============ TIK TAK TOE ============ */
 echo "TIK TAK TOE\n";

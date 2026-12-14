@@ -8,13 +8,18 @@ use App\Core\GameEngineInterface;
 /**
  * Moteur de règles du Shi-Fu-Mi (Pierre, Papier, Ciseaux).
  * Confrontation simultanée : les deux joueurs verrouillent leur coup pendant la
- * même fenêtre de 15 secondes ; les choix restent secrets jusqu'à la révélation,
+ * même fenêtre de 60 secondes ; les choix restent secrets jusqu'à la révélation,
  * qui n'intervient que lorsque les deux coups sont posés (ou à l'expiration).
  * Seul le serveur exécute ce moteur : le navigateur n'envoie que le nom du coup.
+ *
+ * Valeur par défaut « abandon » : un joueur sans choix à l'expiration du délai
+ * reçoit ce coup, inférieur à la pierre, au papier et aux ciseaux. Deux « abandon »
+ * s'affrontent en égalité. Ce coup n'est jamais proposé ni accepté comme choix.
  */
 final class GameEngine implements GameEngineInterface
 {
     public const CHOICES = ['rock', 'paper', 'scissors'];
+    public const ABANDON = 'abandon';
     private const BEATS = ['rock' => 'scissors', 'paper' => 'rock', 'scissors' => 'paper'];
 
     public function initialize(array $playerIds, array $options = []): array
@@ -53,19 +58,40 @@ final class GameEngine implements GameEngineInterface
     {
         $idx = (int) array_search($userId, $state['players'], true);
         $state['choices'][(string) ($idx + 1)] = (string) $action['choice'];
-        $state['moves']++;
+        return $this->resolveIfReady($state);
+    }
 
+    /** Si les deux coups sont posés, révèle et détermine le résultat. */
+    private function resolveIfReady(array $state): array
+    {
         $c1 = $state['choices']['1'];
         $c2 = $state['choices']['2'];
-        if ($c1 !== null && $c2 !== null) {
-            $state['finished'] = true;
-            if ($c1 === $c2) {
-                $state['draw'] = true;
-            } else {
-                $state['winner'] = self::BEATS[$c1] === $c2 ? 1 : 2;
-            }
+        if ($c1 === null || $c2 === null) {
+            return $state;
+        }
+        $state['finished'] = true;
+        $winner = $this->winnerSeat((string) $c1, (string) $c2);
+        if ($winner === 0) {
+            $state['draw'] = true;
+        } else {
+            $state['winner'] = $winner;
         }
         return $state;
+    }
+
+    /** Siège gagnant (1 ou 2), 0 pour une égalité. « abandon » perd toujours. */
+    private function winnerSeat(string $a, string $b): int
+    {
+        if ($a === $b) {
+            return 0;
+        }
+        if ($a === self::ABANDON) {
+            return 2;
+        }
+        if ($b === self::ABANDON) {
+            return 1;
+        }
+        return self::BEATS[$a] === $b ? 1 : 2;
     }
 
     /**
@@ -105,24 +131,26 @@ final class GameEngine implements GameEngineInterface
     }
 
     /**
-     * Expiration du délai de choix (règle propre au Shi-Fu-Mi, appliquée par le
-     * minuteur serveur) : le joueur qui a verrouillé son coup gagne ; si aucun
-     * des deux n'a choisi, la partie est nulle.
+     * Expiration du délai de choix (appliquée par le minuteur serveur) : chaque
+     * joueur sans choix reçoit le coup « abandon », inférieur aux trois autres.
+     * Deux « abandon » font égalité. L'état résolu est retourné pour être persisté.
      *
-     * @return array{result: string, winner_id: ?int}|null
+     * @return array{result: string, winner_id: ?int, state: array}|null
      */
     public function onTimeout(array $state): ?array
     {
         if ($state['finished']) {
             return null;
         }
-        $c1 = $state['choices']['1'];
-        $c2 = $state['choices']['2'];
-        if ($c1 === null && $c2 === null) {
-            return ['result' => 'draw', 'winner_id' => null];
+        if ($state['choices']['1'] === null) {
+            $state['choices']['1'] = self::ABANDON;
         }
-        $seat = $c1 === null ? 2 : 1;
-        return ['result' => 'win', 'winner_id' => (int) $state['players'][$seat - 1]];
+        if ($state['choices']['2'] === null) {
+            $state['choices']['2'] = self::ABANDON;
+        }
+        $state = $this->resolveIfReady($state);
+        $res = $this->getResult($state);
+        return ['result' => $res['result'], 'winner_id' => $res['winner_id'], 'state' => $state];
     }
 
     /**
