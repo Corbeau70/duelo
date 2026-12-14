@@ -20,7 +20,7 @@ final class MatchController extends Controller
 
     public function action(Request $req, array $p): Response
     {
-        return $this->ok(GameService::applyAction((int) $p['id'], $this->uid(), ['column' => $req->input('column')]));
+        return $this->ok(GameService::applyAction((int) $p['id'], $this->uid(), (array) $req->body));
     }
 
     public function abandon(Request $req, array $p): Response

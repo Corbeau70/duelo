@@ -250,6 +250,7 @@ dialog.dialog::backdrop{background:rgba(3,6,14,.72);backdrop-filter:blur(5px)}
 .art-board{fill:var(--board)}.art-hole{fill:#0A1230}.art-gold{fill:var(--gold)}.art-ruby{fill:var(--ruby)}.art-jade{fill:var(--jade)}.art-ring{fill:none;stroke:rgba(0,0,0,.22);stroke-width:3}.art-dimple{fill:rgba(0,0,0,.24)}
 .art-wood{fill:#6B4528}.art-pit{fill:#2B1A0E}.art-dark{fill:#16275A}.art-light{fill:#3E62C2}.art-die{fill:#F3F5FB}.art-die-2{fill:#FFE08A}.art-pip{fill:#10192E}
 .art-card{fill:#F6F7FB;stroke:#C9D2E8;stroke-width:2}.art-card-a{fill:#DDE4F5}.art-card-b{fill:#F6F7FB}.art-suit{fill:#10192E}
+.art-ttt-grid{stroke:rgba(255,255,255,.35);stroke-width:4;fill:none}.art-ttt-x{stroke:var(--gold);stroke-width:9;stroke-linecap:round;fill:none}.art-ttt-o{fill:none;stroke:var(--ruby);stroke-width:9}
 .art-handle{fill:none;stroke:var(--gold-2);stroke-width:10;stroke-linecap:round}.art-gold-d{fill:var(--gold-2)}.art-star{fill:#FFF6CF}
 .art-coin-in{fill:#FFD95E;stroke:#E59E0B;stroke-width:4}.art-coin-mark{fill:none;stroke:#8A5A00;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
 
@@ -540,4 +541,65 @@ fieldset.methods{border:0;margin:0;padding:0;display:grid;gap:10px}fieldset lege
 @media (max-width:720px){
   .topbar{gap:8px;padding:0 12px}.topbar .icon-btn{width:40px;height:40px;border-radius:8px}.topbar .chip{height:42px;padding:0 10px;gap:8px}
   .level-chip .avatar{width:28px;height:28px;font-size:.7rem}.brand-mobile .logo-mark{width:34px;height:34px}.coin-chip{font-size:.95rem}
+}
+
+/* ---------- Plateau Shi-Fu-Mi ---------- */
+.board.sfm{display:grid;gap:22px;justify-items:center;width:min(100%,620px);aspect-ratio:auto;padding:28px 22px;border-radius:8px;
+  background:linear-gradient(160deg,#1E3A8A,var(--board-2));box-shadow:0 40px 80px -34px #000,inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.35)}
+.sfm-hands{display:flex;align-items:stretch;justify-content:center;gap:16px;width:100%}
+.sfm-hand{flex:1;max-width:230px;display:grid;justify-items:center;gap:8px;padding:18px 12px;border-radius:8px;background:rgba(4,7,16,.55);border:1px solid var(--line-2);transition:border-color .3s,opacity .3s,filter .3s}
+.sfm-label{font:600 .66rem var(--f-d);letter-spacing:.12em;text-transform:uppercase;color:var(--tx-3)}
+.sfm-glyph{font-size:3.4rem;line-height:1.2;filter:grayscale(.7) brightness(.75);transition:filter .3s;min-height:1.2em}
+.sfm-glyph.is-locked{filter:none}
+.sfm-glyph.is-mystery{animation:sfmMystery 1.6s ease infinite}
+@keyframes sfmMystery{50%{opacity:.4}}
+.sfm-glyph.reveal{animation:sfmReveal .5s cubic-bezier(.2,.9,.3,1.35) both}
+@keyframes sfmReveal{from{transform:scale(.3) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.sfm-name{font:600 .92rem var(--f-d);color:var(--tx-2);min-height:1.3em}
+.sfm-flash{align-self:center;font:700 1.5rem var(--f-d);color:var(--tx-3);white-space:nowrap}
+.sfm-flash.is-set{animation:sfmReveal .5s var(--ease) both}
+.sfm-flash.is-win{color:var(--jade);text-shadow:0 0 24px rgba(25,211,149,.55)}
+.sfm-flash.is-lose{color:var(--ruby)}
+.sfm-flash.is-draw{color:var(--gold)}
+.sfm-hand.is-loser{filter:grayscale(.9);opacity:.6}
+.sfm-hand.is-draw{border-color:rgba(255,203,61,.5)}
+.sfm-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.sfm-choice{display:grid;justify-items:center;gap:6px;padding:16px 8px 12px;border-radius:8px;cursor:pointer;
+  background:rgba(4,7,16,.55);border:1.5px solid var(--line-2);color:var(--tx);transition:all .18s var(--ease)}
+.sfm-choice:hover:not(:disabled){transform:translateY(-3px);border-color:var(--azure);box-shadow:0 10px 26px -8px rgba(76,141,255,.5)}
+.sfm-choice:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.sfm-choice.is-selected{border-color:var(--jade);background:rgba(25,211,149,.1);box-shadow:0 0 0 3px rgba(25,211,149,.22)}
+.sfm-choice:disabled{cursor:default;opacity:.5}
+.sfm-choice.is-selected:disabled{opacity:1}
+.sfm-icon{font-size:2.4rem;line-height:1}
+.sfm-cname{font:700 .92rem var(--f-d)}
+.sfm-status{margin:0;min-height:1.4em;font-size:.9rem;color:var(--tx-2);text-align:center}
+
+/* ---------- Plateau Tik Tak Toe ---------- */
+.board.ttt{display:grid;gap:14px;justify-items:center;width:min(100%,440px);aspect-ratio:auto;padding:20px;border-radius:8px;
+  background:linear-gradient(160deg,#1E3A8A,var(--board-2));box-shadow:0 40px 80px -34px #000,inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.35)}
+.ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.ttt-cell{aspect-ratio:1;border-radius:8px;border:1px solid var(--line-2);background:rgba(4,7,16,.6);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s;min-width:0;padding:0}
+.ttt-grid.my-turn .ttt-cell:not(.taken):hover{background:rgba(76,141,255,.18);border-color:var(--azure)}
+.ttt-cell:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.ttt-cell.taken{cursor:default}
+.ttt-cell.last{border-color:var(--azure);box-shadow:0 0 0 1px var(--azure)}
+.ttt-cell.win{z-index:2;background:rgba(255,255,255,.12);box-shadow:0 0 0 3px #fff,0 0 26px 6px rgba(255,255,255,.5);animation:winPulse .9s ease-in-out infinite alternate}
+.ttt-mark{font:800 clamp(2.4rem,9vw,3.4rem)/1 var(--f-d)}
+.ttt-x{color:var(--gold);text-shadow:0 0 18px rgba(255,203,61,.5)}
+.ttt-o{color:var(--ruby);text-shadow:0 0 18px rgba(255,93,122,.5)}
+.ttt-legend{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--tx-2)}
+.ttt-sym{font:800 1.1rem var(--f-d)}
+.ttt-sep{color:var(--tx-3);font-style:normal}
+
+@media (max-width:720px){
+  .sfm-hands{gap:10px}
+  .sfm-hand{padding:12px 8px;max-width:none}
+  .sfm-glyph{font-size:2.5rem}
+  .sfm-flash{font-size:1.1rem}
+  .sfm-choices{gap:8px}
+  .sfm-choice{padding:12px 6px 10px}
+  .sfm-icon{font-size:1.9rem}
+  .board.sfm{padding:18px 12px}
+  .board.ttt{padding:12px}
 }
