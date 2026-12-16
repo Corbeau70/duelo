@@ -9,7 +9,7 @@
   const G = window.MatchGame || null;
   const id = +root.dataset.matchId, me = D.user.id;
   const el = { p1: $('#p1'), p2: $('#p2'), board: $('#board'), banner: $('#turnBanner'), bar: $('#timerBar'), time: $('#timerText'), timer: $('.turn-timer'),
-    conn: $('#connInfo'), pot: $('#potAmount'), potSub: $('#potSub'), intro: $('#intro'), result: $('#result'), pop: $('#rematchPop'), abandon: $('#abandonBtn') };
+    conn: $('#connInfo'), pot: $('#potAmount'), potSub: $('#potSub'), intro: $('#intro'), result: $('#result'), reopen: $('#resultReopen'), pop: $('#rematchPop'), abandon: $('#abandonBtn') };
   let S = null, skew = 0, built = false, busy = false, introOn = false, introDone = false, resultShown = false, fails = 0, loading = false, pollT = null, lastForce = 0;
   const now = () => Date.now() + skew;
   const opp = () => S.players.find((p) => p.id !== me) || S.players[0];
@@ -166,8 +166,9 @@
     const gain = o.result === 'loss'
       ? `<div><small>Engagement</small><b class="neg">−${fmt(S.match.entry_amount)}</b></div>`
       : `<div><small>${o.result === 'draw' ? 'Remboursé' : 'Récompense'}</small><b class="pos">+<span id="cntCoins">0</span></b></div>`;
-    el.result.hidden = false;
+    el.result.hidden = false; el.reopen.hidden = true;
     el.result.innerHTML = `<div class="result-card ${cls}" role="dialog" aria-modal="true" aria-labelledby="rTitle">${confetti}
+      <button class="result-close" id="resultClose" type="button" aria-label="Masquer les résultats">${icon('x')}</button>
       <div class="result-title" id="rTitle">${title}</div><p class="result-reason">${esc(reasonText(o))}</p>
       <div class="result-grid">${gain}<div><small>XP obtenus</small><b>+${o.xp}</b></div><div><small>Solde</small><b>${icon('coin', 'ic-coin')} <span data-bind="coins">${fmt(o.balance)}</span></b></div></div>
       <p class="muted small">${S.state.moves} coups · ${Math.floor(dur / 60)} min ${String(dur % 60).padStart(2, '0')} s · niveau ${o.level}</p>
@@ -176,8 +177,10 @@
     const cnt = $('#cntCoins');
     if (cnt) { const t0 = performance.now(); (function step(t) { const k = Math.min(1, (t - t0) / 1000); cnt.textContent = fmt(o.coins * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0); }
     $('#rematchBtn').addEventListener('click', requestRematch);
+    $('#resultClose').addEventListener('click', () => { el.result.hidden = true; el.reopen.hidden = false; });
     refreshMe();
   }
+  el.reopen.addEventListener('click', () => { el.reopen.hidden = true; el.result.hidden = false; });
 
   /* ---------------- revanche (délai de 6 s contrôlé par le serveur) ---------------- */
   function updateRematch() {

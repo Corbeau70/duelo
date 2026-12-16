@@ -1,0 +1,21 @@
+/* Tik Tak Toe — plateau et grille 3×3 (chargé uniquement sur l'espace de jeu du Tik Tak Toe) */
+/* ---------- Plateau Tik Tak Toe ---------- */
+.board.ttt{display:grid;gap:14px;justify-items:center;width:min(100%,440px);aspect-ratio:auto;padding:20px;border-radius:8px;
+  background:linear-gradient(160deg,#1E3A8A,var(--board-2));box-shadow:0 40px 80px -34px #000,inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.35)}
+.ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.ttt-cell{aspect-ratio:1;border-radius:8px;border:1px solid var(--line-2);background:rgba(4,7,16,.6);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s;min-width:0;padding:0}
+.ttt-grid.my-turn .ttt-cell:not(.taken):hover{background:rgba(76,141,255,.18);border-color:var(--azure)}
+.ttt-cell:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.ttt-cell.taken{cursor:default}
+.ttt-cell.last{border-color:var(--azure);box-shadow:0 0 0 1px var(--azure)}
+.ttt-cell.win{z-index:2;background:rgba(255,255,255,.12);box-shadow:0 0 0 3px #fff,0 0 26px 6px rgba(255,255,255,.5);animation:winPulse .9s ease-in-out infinite alternate}
+.ttt-mark{font:800 clamp(2.4rem,9vw,3.4rem)/1 var(--f-d)}
+.ttt-x{color:var(--gold);text-shadow:0 0 18px rgba(255,203,61,.5)}
+.ttt-o{color:var(--ruby);text-shadow:0 0 18px rgba(255,93,122,.5)}
+.ttt-legend{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--tx-2)}
+.ttt-sym{font:800 1.1rem var(--f-d)}
+.ttt-sep{color:var(--tx-3);font-style:normal}
+
+@media (max-width:720px){
+  .board.ttt{padding:12px}
+}

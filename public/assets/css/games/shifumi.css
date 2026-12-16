@@ -1,0 +1,43 @@
+/* Shi-Fu-Mi — plateau, mains, choix et révélation (chargé uniquement sur l'espace de jeu du Shi-Fu-Mi) */
+/* ---------- Plateau Shi-Fu-Mi ---------- */
+.board.sfm{display:grid;gap:22px;justify-items:center;width:min(100%,620px);aspect-ratio:auto;padding:28px 22px;border-radius:8px;
+  background:linear-gradient(160deg,#1E3A8A,var(--board-2));box-shadow:0 40px 80px -34px #000,inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.35)}
+.sfm-hands{display:flex;align-items:stretch;justify-content:center;gap:16px;width:100%}
+.sfm-hand{flex:1;max-width:230px;display:grid;justify-items:center;gap:8px;padding:18px 12px;border-radius:8px;background:rgba(4,7,16,.55);border:1px solid var(--line-2);transition:border-color .3s,opacity .3s,filter .3s}
+.sfm-label{font:600 .66rem var(--f-d);letter-spacing:.12em;text-transform:uppercase;color:var(--tx-3)}
+.sfm-glyph{font-size:3.4rem;line-height:1.2;filter:grayscale(.7) brightness(.75);transition:filter .3s;min-height:1.2em}
+.sfm-glyph.is-locked{filter:none}
+.sfm-glyph.is-mystery{animation:sfmMystery 1.6s ease infinite}
+@keyframes sfmMystery{50%{opacity:.4}}
+.sfm-glyph.reveal{animation:sfmReveal .5s cubic-bezier(.2,.9,.3,1.35) both}
+@keyframes sfmReveal{from{transform:scale(.3) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.sfm-name{font:600 .92rem var(--f-d);color:var(--tx-2);min-height:1.3em}
+.sfm-flash{align-self:center;font:700 1.5rem var(--f-d);color:var(--tx-3);white-space:nowrap}
+.sfm-flash.is-set{animation:sfmReveal .5s var(--ease) both}
+.sfm-flash.is-win{color:var(--jade);text-shadow:0 0 24px rgba(25,211,149,.55)}
+.sfm-flash.is-lose{color:var(--ruby)}
+.sfm-flash.is-draw{color:var(--gold)}
+.sfm-hand.is-loser{filter:grayscale(.9);opacity:.6}
+.sfm-hand.is-draw{border-color:rgba(255,203,61,.5)}
+.sfm-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.sfm-choice{display:grid;justify-items:center;gap:6px;padding:16px 8px 12px;border-radius:8px;cursor:pointer;
+  background:rgba(4,7,16,.55);border:1.5px solid var(--line-2);color:var(--tx);transition:all .18s var(--ease)}
+.sfm-choice:hover:not(:disabled){transform:translateY(-3px);border-color:var(--azure);box-shadow:0 10px 26px -8px rgba(76,141,255,.5)}
+.sfm-choice:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.sfm-choice.is-selected{border-color:var(--jade);background:rgba(25,211,149,.1);box-shadow:0 0 0 3px rgba(25,211,149,.22)}
+.sfm-choice:disabled{cursor:default;opacity:.5}
+.sfm-choice.is-selected:disabled{opacity:1}
+.sfm-icon{font-size:2.4rem;line-height:1}
+.sfm-cname{font:700 .92rem var(--f-d)}
+.sfm-status{margin:0;min-height:1.4em;font-size:.9rem;color:var(--tx-2);text-align:center}
+
+@media (max-width:720px){
+  .sfm-hands{gap:10px}
+  .sfm-hand{padding:12px 8px;max-width:none}
+  .sfm-glyph{font-size:2.5rem}
+  .sfm-flash{font-size:1.1rem}
+  .sfm-choices{gap:8px}
+  .sfm-choice{padding:12px 6px 10px}
+  .sfm-icon{font-size:1.9rem}
+  .board.sfm{padding:18px 12px}
+}

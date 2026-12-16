@@ -1,0 +1,11 @@
+/* Puissance 4 — plateau, colonnes et jetons (chargé uniquement sur l'espace de jeu du Puissance 4) */
+button.col{appearance:none;border:0;background:transparent;padding:0 4px;display:grid;grid-template-rows:repeat(6,1fr);gap:8px;cursor:pointer;border-radius:8px;overflow:hidden;position:relative;transition:background .15s}
+button.col:hover:not(:disabled){background:rgba(255,255,255,.09)}button.col:disabled{cursor:default}
+button.col:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.cell{position:relative;border-radius:50%;background:#0A1230;box-shadow:inset 0 5px 10px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.14)}
+.cell .disc{position:absolute;inset:0;animation:fall .55s cubic-bezier(.3,.85,.4,1.05) both}
+.cell .disc.still{animation:none}
+@keyframes fall{from{transform:translateY(calc(-105% * (var(--row) + 1)))}60%{transform:translateY(0)}78%{transform:translateY(-7%)}100%{transform:none}}
+.cell.preview::after{content:"";position:absolute;inset:6%;border-radius:50%;background:var(--pv);opacity:.38}
+.disc.last::before{content:"";position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.85)}
+.disc.win{z-index:2;box-shadow:0 0 0 3px #fff,0 0 26px 6px rgba(255,255,255,.55);animation:winPulse .9s ease-in-out infinite alternate}

@@ -5,7 +5,6 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const root = $('#social'); if (!root) return;
-  const queues = JSON.parse(root.dataset.queues || '[]');
   let friends = [], requests = [], active = null, searchT = null, shownInv = new Set();
 
   const avatar = (u, cls = '') => u.avatar_url
@@ -111,21 +110,59 @@
   RT.on('message:new', (p) => { if (active && active.id === p.from_id) loadMsgs(); else load(); });
   RT.on('friend:request', load); RT.on('friend:accepted', load);
 
-  /* ---- invitations ---- */
+  /* ---- invitations : étape 1 (jeu) puis étape 2 (file) ---- */
   const dlg = $('#inviteDialog');
+  const gamesBox = $('#inviteGames'), queuesBox = $('#inviteQueues'), backBtn = $('#inviteBack');
+  const games = JSON.parse(root.dataset.games || '[]');
+  let pickedGame = null;
+
+  const gameCard = (g) => `<button class="invite-game${g.illustration ? ' has-img' : ''}" type="button" role="option" data-game="${g.id}" aria-label="Inviter à ${esc(g.name)}">
+    <span class="invite-game-art" aria-hidden="true">${g.illustration ? `<img src="${esc(g.illustration)}" alt="">` : g.art}</span>
+    <span class="invite-game-body"><b>${esc(g.name)}</b><small class="muted">${esc(g.description)}</small>
+    <span class="invite-game-meta">${g.queues.length ? g.queues.length + (g.queues.length > 1 ? ' files disponibles' : ' file disponible') : 'Aucune file'}</span></span>
+    <span class="invite-game-cta" aria-hidden="true">${icon('arrow-right')}</span></button>`;
+
+  const queueBtn = (q) => `<button class="invite-q" type="button" data-q="${q.id}" ${q.locked || !q.affordable ? 'disabled' : ''}>
+      <span class="rank-pill rk-${q.name.toLowerCase()}">${esc(q.name)}</span><span class="grow"><b>File ${esc(q.name)}</b><small class="muted">Niveau ${q.min_level} · ${fmt(q.entry_amount)} Coins</small></span>
+      <small class="muted">${q.locked ? 'Verrouillée' : !q.affordable ? 'Solde insuffisant' : 'Inviter'}</small></button>`;
+
+  function showGameStep() {
+    pickedGame = null;
+    gamesBox.innerHTML = games.map(gameCard).join('') || '<p class="muted pad">Aucun jeu disponible pour le moment.</p>';
+    gamesBox.hidden = false; queuesBox.hidden = true; backBtn.hidden = true;
+    $('#invSub').textContent = `Inviter ${active.username} — choisissez le jeu de la confrontation.`;
+  }
+
+  function showQueueStep(g) {
+    pickedGame = g;
+    gamesBox.hidden = true; queuesBox.hidden = false; backBtn.hidden = false;
+    $('#invSub').textContent = `Inviter ${active.username} à ${g.name} — les deux joueurs doivent remplir les conditions de la file.`;
+    queuesBox.innerHTML = g.queues.map(queueBtn).join('') || '<p class="muted pad">Aucune file disponible pour ce jeu.</p>';
+  }
+
   $('#inviteBtn').addEventListener('click', () => {
     if (!active) return;
-    $('#invSub').textContent = `Inviter ${active.username} — les deux joueurs doivent remplir les conditions de la file.`;
     $('#inviteError').textContent = '';
-    $('#inviteQueues').innerHTML = queues.map((q) => `<button class="invite-q" type="button" data-q="${q.id}" ${q.locked || !q.affordable ? 'disabled' : ''}>
-      <span class="rank-pill rk-${q.name.toLowerCase()}">${esc(q.name)}</span><span class="grow"><b>File ${esc(q.name)}</b><small class="muted">Niveau ${q.min_level} · ${fmt(q.amount)} Coins</small></span>
-      <small class="muted">${q.locked ? 'Verrouillée' : !q.affordable ? 'Solde insuffisant' : 'Inviter'}</small></button>`).join('') || '<p class="muted">Aucune file disponible.</p>';
+    showGameStep();
     dlg.showModal();
   });
-  $('#inviteQueues').addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-q]'); if (!b || !active) return;
+
+  backBtn.addEventListener('click', () => { $('#inviteError').textContent = ''; showGameStep(); });
+
+  gamesBox.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-game]'); if (!b || !active) return;
+    const g = games.find((x) => x.id === +b.dataset.game); if (!g) return;
+    $('#inviteError').textContent = '';
+    showQueueStep(g);
+  });
+
+  queuesBox.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-q]'); if (!b || !active || !pickedGame) return;
     b.disabled = true;
-    try { const r = await api('/invitations', { method: 'POST', body: { receiver_id: active.id, queue_id: +b.dataset.q } }); dlg.close(); toast('ok', 'Invitation envoyée', `${r.to} a 60 secondes pour répondre.`); }
+    try {
+      const r = await api('/invitations', { method: 'POST', body: { receiver_id: active.id, queue_id: +b.dataset.q } });
+      dlg.close(); toast('ok', 'Invitation envoyée', `${r.to} a 60 secondes pour répondre.`);
+    }
     catch (ex) { $('#inviteError').textContent = ex.message; b.disabled = false; }
   });
 

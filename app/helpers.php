@@ -105,6 +105,17 @@ function page_scripts(): array
     return array_keys($GLOBALS['__page_scripts'] ?? []);
 }
 
+/** Déclare une feuille de style propre à la page (chargée par la mise en page après app.css). */
+function page_style(string $file): void
+{
+    $GLOBALS['__page_styles'][$file] = true;
+}
+
+function page_styles(): array
+{
+    return array_keys($GLOBALS['__page_styles'] ?? []);
+}
+
 function game_art(string $slug, string $class = ''): string
 {
     return View::partial('game_art', ['slug' => $slug, 'class' => $class]);

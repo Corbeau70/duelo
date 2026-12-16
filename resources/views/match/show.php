@@ -1,5 +1,6 @@
 <?php
 $gameSlug = preg_replace('/[^a-z0-9]/', '', (string) $game['slug']);
+page_style('games/' . $gameSlug . '.css');
 page_script('games/' . $gameSlug . '.js');
 page_script('match.js');
 ?>
@@ -24,5 +25,6 @@ page_script('match.js');
 
   <div class="intro" id="intro" hidden aria-live="assertive"></div>
   <div class="result-overlay" id="result" hidden></div>
+  <button class="result-reopen" id="resultReopen" type="button" hidden><?= icon('trophy') ?> Résultats</button>
   <div class="rematch-pop" id="rematchPop" hidden role="alertdialog" aria-live="assertive"></div>
 </div>

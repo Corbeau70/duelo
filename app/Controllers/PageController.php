@@ -140,11 +140,21 @@ final class PageController extends Controller
 
     public function social(Request $req, array $p): Response
     {
-        $game = Game::bySlug('puissance4');
+        $me = Auth::user();
+        $games = [];
+        foreach (Game::all() as $g) {
+            if ($g['status'] !== 'active') {
+                continue;
+            }
+            $games[] = Game::format($g) + [
+                'illustration' => upload_image('games', $g['illustration'] ?? null),
+                'art' => game_art($g['slug']),
+                'queues' => Game::queues((int) $g['id'], $me),
+            ];
+        }
         return View::render('social/index', [
             'title'  => 'Social',
-            'queues' => $game ? Game::queues((int) $game['id'], Auth::user()) : [],
-            'game'   => $game,
+            'games'  => $games,
             'activeNav' => 'social',
         ]);
     }

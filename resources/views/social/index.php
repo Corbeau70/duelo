@@ -1,6 +1,6 @@
 <?php page_script('social.js'); ?>
 <header class="page-head"><div><span class="eyebrow">Social</span><h1>Amis &amp; messages</h1></div></header>
-<div class="social" id="social" data-queues="<?= json_attr(array_map(fn($q) => ['id' => $q['id'], 'name' => $q['name'], 'min_level' => $q['min_level'], 'amount' => $q['entry_amount'], 'locked' => $q['locked'], 'affordable' => $q['affordable']], $queues)) ?>" data-game="<?= e($game['name'] ?? '') ?>">
+<div class="social" id="social" data-games="<?= json_attr($games) ?>">
   <section class="card friends-col" aria-label="Amis">
     <div class="tabs" role="tablist" aria-label="Sections sociales">
       <button class="tab is-active" role="tab" type="button" data-tab="friends" aria-selected="true">Amis</button>
@@ -34,8 +34,12 @@
 
 <dialog id="inviteDialog" class="dialog" aria-labelledby="invTitle"><div class="dialog-in">
   <h2 id="invTitle">Inviter à jouer</h2>
-  <p class="muted" id="invSub">Choisissez la file : les deux joueurs doivent remplir ses conditions d'accès.</p>
-  <div class="invite-queues" id="inviteQueues"></div>
+  <p class="muted" id="invSub">Choisissez le jeu, puis la file : les deux joueurs doivent remplir ses conditions d'accès.</p>
+  <div class="invite-games" id="inviteGames" role="listbox" aria-label="Choix du jeu"></div>
+  <div class="invite-queues" id="inviteQueues" hidden></div>
   <p class="form-error" id="inviteError" role="alert"></p>
-  <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close>Annuler</button></div>
+  <div class="dialog-actions">
+    <button class="btn btn-ghost" type="button" id="inviteBack" hidden><?= icon('chevron-left') ?> Autre jeu</button>
+    <button class="btn btn-ghost" type="button" data-close>Annuler</button>
+  </div>
 </div></dialog>
