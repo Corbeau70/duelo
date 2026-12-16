@@ -16,8 +16,8 @@
       <a href="<?= url('/') ?>#fonctionnement">Comment ça marche</a>
     </nav>
     <div class="pub-actions">
-      <a class="btn btn-ghost btn-sm" href="<?= url('connexion') ?>">Connexion</a>
-      <a class="btn btn-primary btn-sm" href="<?= url('inscription') ?>">Créer un compte</a>
+      <a class="btn btn-primary btn-sm" href="<?= url('connexion') ?>">Connexion</a>
+      <a class="btn btn-ghost btn-sm" href="<?= url('inscription') ?>">Créer un compte</a>
     </div>
   </div>
   <div class="tricolor" aria-hidden="true"></div>

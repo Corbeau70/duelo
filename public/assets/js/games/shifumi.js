@@ -1,10 +1,10 @@
 /* Shi-Fu-Mi — adaptateur de plateau pour match.js (window.MatchGame)
-   Choix simultanés et secrets : Pierre 🪨 / Papier 📄 / Ciseaux ✂️, révélation serveur. */
+   Choix simultanés et secrets : Pierre ✊🏾 / Papier ✋🏾 / Ciseaux ✌🏾️, révélation serveur. */
 (() => {
   'use strict';
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
-  const GLYPHS = { rock: '🪨', paper: '📄', scissors: '✂️', abandon: '🏳️' };
+  const GLYPHS = { rock: '✊🏾', paper: '✋🏾', scissors: '✌🏾️', abandon: '🏳️' };
   const NAMES = { rock: 'Pierre', paper: 'Papier', scissors: 'Ciseaux', abandon: 'Abandon' };
   const KEYS = ['rock', 'paper', 'scissors'];
   let board = null, ctx = null, revealed = false;

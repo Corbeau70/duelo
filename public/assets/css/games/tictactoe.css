@@ -1,21 +1,150 @@
-/* Tik Tak Toe — plateau et grille 3×3 (chargé uniquement sur l'espace de jeu du Tik Tak Toe) */
-/* ---------- Plateau Tik Tak Toe ---------- */
-.board.ttt{display:grid;gap:14px;justify-items:center;width:min(100%,440px);aspect-ratio:auto;padding:20px;border-radius:8px;
-  background:linear-gradient(160deg,#1E3A8A,var(--board-2));box-shadow:0 40px 80px -34px #000,inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.35)}
-.ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
-.ttt-cell{aspect-ratio:1;border-radius:8px;border:1px solid var(--line-2);background:rgba(4,7,16,.6);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s;min-width:0;padding:0}
-.ttt-grid.my-turn .ttt-cell:not(.taken):hover{background:rgba(76,141,255,.18);border-color:var(--azure)}
-.ttt-cell:focus-visible{outline:3px solid #fff;outline-offset:-3px}
-.ttt-cell.taken{cursor:default}
-.ttt-cell.last{border-color:var(--azure);box-shadow:0 0 0 1px var(--azure)}
-.ttt-cell.win{z-index:2;background:rgba(255,255,255,.12);box-shadow:0 0 0 3px #fff,0 0 26px 6px rgba(255,255,255,.5);animation:winPulse .9s ease-in-out infinite alternate}
-.ttt-mark{font:800 clamp(2.4rem,9vw,3.4rem)/1 var(--f-d)}
-.ttt-x{color:var(--gold);text-shadow:0 0 18px rgba(255,203,61,.5)}
-.ttt-o{color:var(--ruby);text-shadow:0 0 18px rgba(255,93,122,.5)}
-.ttt-legend{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--tx-2)}
-.ttt-sym{font:800 1.1rem var(--f-d)}
-.ttt-sep{color:var(--tx-3);font-style:normal}
+/* ---------- Plateau Tik Tak Toe — Cases lumineuses ---------- */
+.board.ttt {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: min(100%, 440px);
+  aspect-ratio: auto;
+  padding: 24px;
+  border-radius: 16px;
+  background: radial-gradient(circle at center, #0c1438 0%, #05091d 100%);
+  box-shadow: 0 30px 70px -20px #000, inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
 
-@media (max-width:720px){
-  .board.ttt{padding:12px}
+/* Grille 3x3 avec espacement entre les cases */
+.ttt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+/* Cases individuelles légèrement lumineuses */
+.ttt-cell {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 230, 128, 1.28);
+  background: rgba(16, 26, 68, 0.55);
+  box-shadow: 0 0 19px rgba(255, 215, 0, 0.1), inset 0 0 14px rgba(255, 230, 128, 0.06);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  min-width: 0;
+  padding: 0;
+}
+
+/* Survol au tour du joueur : intensifie la lueur dorée */
+.ttt-grid.my-turn .ttt-cell:not(.taken):hover {
+  background: rgba(255, 230, 128, 0.12);
+  border-color: rgba(255, 240, 160, 0.75);
+  box-shadow:
+    0 0 18px rgba(255, 215, 0, 0.28),
+    inset 0 0 16px rgba(255, 230, 128, 0.15);
+  transform: translateY(-1px);
+}
+
+.ttt-cell:focus-visible {
+  outline: 2px solid #00e5ff;
+  outline-offset: -3px;
+}
+
+.ttt-cell.taken {
+  cursor: default;
+}
+
+/* Teinte lumineuse de la case selon le symbole joué (si le navigateur supporte :has) */
+.ttt-cell:has(.ttt-x) {
+  border-color: rgba(255, 30, 173, 0.45);
+  box-shadow:
+    0 0 14px rgba(255, 30, 173, 0.16),
+    inset 0 0 16px rgba(255, 30, 173, 0.1);
+}
+
+.ttt-cell:has(.ttt-o) {
+  border-color: rgba(0, 229, 255, 0.45);
+  box-shadow:
+    0 0 14px rgba(0, 229, 255, 0.16),
+    inset 0 0 16px rgba(0, 229, 255, 0.1);
+}
+
+/* Dernier coup joué */
+.ttt-cell.last {
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 0 16px rgba(255, 255, 255, 0.25),
+    inset 0 0 14px rgba(255, 255, 255, 0.12);
+}
+
+/* Animation des cases gagnantes */
+.ttt-cell.win {
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #fff;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 24px 4px rgba(255, 255, 255, 0.55),
+    inset 0 0 18px rgba(255, 255, 255, 0.25);
+  animation: neonWinPulse 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes neonWinPulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.35); }
+}
+
+/* Symboles X et O */
+.ttt-mark {
+  font: 600 clamp(2.5rem, 9.5vw, 3.6rem)/1 var(--f-d, system-ui, sans-serif);
+  user-select: none;
+}
+
+/* X : Rose / Magenta Néon */
+.ttt-x {
+  color: #ffe6f7;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 12px #ff1ead,
+    0 0 24px #ff1ead,
+    0 0 38px #d40087;
+}
+
+/* O : Bleu Cyan Néon */
+.ttt-o {
+  color: #e6fbff;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 12px #00e5ff,
+    0 0 24px #00e5ff,
+    0 0 38px #0095ff;
+}
+
+/* Légende sous la grille */
+.ttt-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.ttt-sym {
+  font: 700 1.2rem var(--f-d, system-ui, sans-serif);
+}
+
+.ttt-sep {
+  color: #64748b;
+  font-style: normal;
+}
+
+@media (max-width: 720px) {
+  .board.ttt {
+    padding: 14px;
+    gap: 12px;
+  }
+  .ttt-grid {
+    gap: 8px;
+  }
 }

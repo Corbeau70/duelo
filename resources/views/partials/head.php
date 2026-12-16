@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070B16">
 <meta name="color-scheme" content="dark">
 <meta name="csrf-token" content="<?= e(Auth::csrf()) ?>">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%230B1430'/%3E%3Ccircle cx='14' cy='14' r='6' fill='%23FFCB3D'/%3E%3Ccircle cx='26.5' cy='26.5' r='6' fill='%2319D395'/%3E%3C/svg%3E">
+<link rel="shortcut icon" href="public\uploads\logo\logo.webp" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=Carter+One&display=swap">

@@ -1,8 +1,20 @@
 /* Shi-Fu-Mi — plateau, mains, choix et révélation (chargé uniquement sur l'espace de jeu du Shi-Fu-Mi) */
 /* ---------- Plateau Shi-Fu-Mi ---------- */
-.board.sfm{display:grid;gap:22px;justify-items:center;width:min(100%,620px);aspect-ratio:auto;padding:28px 22px;border-radius:8px;
-  background:linear-gradient(160deg,#1E3A8A,var(--board-2));box-shadow:0 40px 80px -34px #000,inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.35)}
-.sfm-hands{display:flex;align-items:stretch;justify-content:center;gap:16px;width:100%}
+.board.sfm{
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 11px;
+  justify-items:center;
+  width: min(100%,622px);
+  aspect-ratio:auto;
+  padding:28px 22px;
+  border-radius:8px;
+  background:linear-gradient(160deg,#1E3A8A,var(--board-2));
+  box-shadow:0 40px 80px -34px #000,inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.35);
+  justify-content: center;
+  align-items: center;
+  }
+.sfm-hands{display:flex;gap:16px;width:100%;align-items: center;flex-direction: column;}
 .sfm-hand{flex:1;max-width:230px;display:grid;justify-items:center;gap:8px;padding:18px 12px;border-radius:8px;background:rgba(4,7,16,.55);border:1px solid var(--line-2);transition:border-color .3s,opacity .3s,filter .3s}
 .sfm-label{font:600 .66rem var(--f-d);letter-spacing:.12em;text-transform:uppercase;color:var(--tx-3)}
 .sfm-glyph{font-size:3.4rem;line-height:1.2;filter:grayscale(.7) brightness(.75);transition:filter .3s;min-height:1.2em}
@@ -20,8 +32,18 @@
 .sfm-hand.is-loser{filter:grayscale(.9);opacity:.6}
 .sfm-hand.is-draw{border-color:rgba(255,203,61,.5)}
 .sfm-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
-.sfm-choice{display:grid;justify-items:center;gap:6px;padding:16px 8px 12px;border-radius:8px;cursor:pointer;
-  background:rgba(4,7,16,.55);border:1.5px solid var(--line-2);color:var(--tx);transition:all .18s var(--ease)}
+.sfm-choice{
+  display:grid;
+  gap:6px;
+  padding: 16px 12px 12px;
+  border-radius:8px;
+  cursor:pointer;
+  background:rgba(4,7,16,.55);
+  border:1.5px solid var(--line-2);
+  color:var(--tx);
+  transition:all .18s var(--ease);
+  justify-items: center;
+  }
 .sfm-choice:hover:not(:disabled){transform:translateY(-3px);border-color:var(--azure);box-shadow:0 10px 26px -8px rgba(76,141,255,.5)}
 .sfm-choice:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 .sfm-choice.is-selected{border-color:var(--jade);background:rgba(25,211,149,.1);box-shadow:0 0 0 3px rgba(25,211,149,.22)}
