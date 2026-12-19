@@ -295,6 +295,15 @@ $s = gplay($g, $s, $P2, '8d');
 check($s['lead'] === 1, 'symbole différent : pas de prise même avec une valeur supérieure');
 check($s['played'] === 2, 'compteur de coups à jour');
 
+// Historique des cartes jouées : conservé, exposé au client, remis à zéro à chaque manche
+$s = gstate($g, ['5c', '3d', '7h', '4s', '6d'], ['8d', '6h', '5s', '4d', '3h']);
+$s = gplay($g, $s, $P1, '5c');
+$s = gplay($g, $s, $P2, '8d');
+check(count($s['history']) === 1 && $s['history'][0]['lead']['card'] === '5c' && $s['history'][0]['follow']['card'] === '8d', 'tour résolu ajouté à l historique');
+check($s['history'][0]['winner'] === 1, 'historique : vainqueur du tour enregistré');
+$vh = $g->getState($s, $P1);
+check(count($vh['history']) === 1 && $vh['history'][0]['follow']['card'] === '8d', 'historique des cartes jouées exposé au client (cartes publiques une fois posées)');
+
 // Manche : exactement 5 tours, +1 point, le perdant redémarre avec donne neuve
 $p1 = ['8c', '7c', '6c', '5c', '4c'];
 $p2 = ['3c', '3d', '3h', '3s', '4d'];
@@ -309,6 +318,7 @@ check($s['scores'][0] === 1 && $s['scores'][1] === 0, 'victoire de manche : +1 p
 check($s['lead'] === 2 && $s['turn'] === 2, 'le perdant de la manche commence la suivante');
 check(count($s['hands'][1]) === 5 && count($s['hands'][2]) === 5, 'nouvelle donne : 5 cartes par joueur');
 check($s['played'] === 10, '10 cartes jouées sur la manche');
+check($s['history'] === [] && $s['last'] === null, 'historique et table remis à zéro à la nouvelle manche');
 
 // KORA réussi : 3 conservé en dernière carte => 2 points, victoire immédiate
 $s = gstate($g, ['3c', '8d', '8h', '8s', '7c'], ['4d', '5d', '6d', '7d', '5h'], 1);
@@ -320,6 +330,7 @@ check($s['trick'] === 5 && $s['round'] === 1 && $s['turn'] === 1, 'avant le KORA
 $s = gplay($g, $s, $P1, '3c');
 $s = gplay($g, $s, $P2, '5h');
 check($s['kora'] === true, 'KORA validé : 3 conservé en dernière carte');
+check(count($s['history']) === 5, 'les 5 tours de la manche figurent dans l historique');
 check($s['finished'] === true && $s['winner'] === 1 && $s['scores'][0] === 2, 'KORA : 2 points et victoire immédiate');
 check($g->getResult($s) === ['result' => 'win', 'winner_id' => $P1], 'résultat : victoire du joueur 1');
 check(err($g->validateAction($s, $P2, ['card' => '5h'])), 'partie terminée : plus aucun coup accepté');

@@ -37,6 +37,7 @@ final class GameEngine implements GameEngineInterface
             'table'    => null,                  // carte d'entrée : ['seat' =>, 'card' =>, 'follow' => ?]
             'led_suit' => null,
             'last'     => null,                  // dernier tour résolu (affichage)
+            'history'  => [],                    // tours résolus de la manche (cartes publiques)
             'played'   => 0,
             'kora'     => false,                 // dernière manche gagnée par KORA
             'finished' => false,
@@ -103,6 +104,7 @@ final class GameEngine implements GameEngineInterface
             'follow' => ['seat' => $seat, 'card' => $card],
             'winner' => $trickWinner,
         ];
+        $state['history'][] = $state['last'];
         $state['table'] = null;
         $state['led_suit'] = null;
         $state['trick']++;
@@ -162,6 +164,7 @@ final class GameEngine implements GameEngineInterface
             'led_suit'  => $state['led_suit'],
             'table'     => $state['table'],
             'last'      => $state['last'],
+            'history'   => $state['history'],
             'played'    => $state['played'],
             'moves'     => $state['played'],
             'kora'      => $state['kora'],
@@ -212,6 +215,11 @@ final class GameEngine implements GameEngineInterface
             1 => array_values(array_slice($deck, 0, self::HAND_SIZE)),
             2 => array_values(array_slice($deck, self::HAND_SIZE, self::HAND_SIZE)),
         ];
+        // Nouvelle manche : la table est vidée et l'historique des cartes jouées repart de zéro.
+        $state['table'] = null;
+        $state['led_suit'] = null;
+        $state['last'] = null;
+        $state['history'] = [];
         return $state;
     }
 
