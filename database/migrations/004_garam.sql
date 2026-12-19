@@ -1,0 +1,25 @@
+-- =============================================================================
+-- DUELO — Migration 004 : jeu Garam
+-- À exécuter manuellement sur une base déjà installée (après 003_schema.sql).
+--
+-- AUCUNE MODIFICATION DE SCHÉMA N'EST REQUISE.
+--
+-- Garam réutilise intégralement l'architecture existante :
+--   * `games` / `queues`                     : catalogue et files d'attente F → S ;
+--   * `matches` / `match_players`            : confrontations et participants ;
+--   * `match_states` (state_data JSON)       : état de la partie (paquet, mains,
+--     tours, manches, scores, KORA), validé et appliqué côté serveur par le
+--     moteur du module (games/garam/GameEngine.php) ; les mains de l'adversaire
+--     ne quittent jamais le serveur (getState filtré par spectateur) ;
+--   * `turn_deadline` + tick (cron/GameService) : minuteurs et forfaits, sans
+--     nouveau champ ;
+--   * revanches, stats, saisons, portefeuilles : inchangés.
+--
+-- Les données initiales (jeu, files, règles) sont fournies dans :
+--   database/seeders/004_garam.sql
+--
+-- Ce fichier ne contient donc aucune instruction DDL : il documente l'absence
+-- de changement de structure pour cette migration.
+-- =============================================================================
+
+SELECT 'Migration 004 (Garam) : aucune modification de schéma requise.' AS message;

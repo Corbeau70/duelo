@@ -78,7 +78,8 @@ plateforme/
 ├── games/               Modules de jeu indépendants (config.php, GameEngine.php, rules.php) :
 │   ├── puissance4/      — Puissance 4 (7×6, 30 s/coup)
 │   ├── shifumi/         — Shi-Fu-Mi (choix simultanés secrets, 60 s, révélation serveur)
-│   └── tictactoe/       — Tik Tak Toe (morpion 3×3, 30 s/coup)
+│   ├── tictactoe/       — Tik Tak Toe (morpion 3×3, 30 s/coup)
+│   └── garam/           — Garam (duel de cartes, 5 tours/manche, KORA = 2 points, 30 s/coup)
 ├── resources/views/     Vues PHP (layouts, partials, pages)
 ├── public/              Point d'entrée (index.php), install.php, assets (css, js), uploads
 ├── routes/              web.php (pages) et api.php (API REST /api/v1)

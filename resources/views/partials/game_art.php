@@ -64,6 +64,15 @@ switch ($slug):
         foreach ([[190, 100], [230, 140], [210, 120]] as [$x, $y]) echo '<circle cx="' . $x . '" cy="' . $y . '" r="8" class="art-pip"/>';
         echo '</g></svg>';
         break;
+    case 'garam':
+        echo '<svg class="' . e($cls) . '" viewBox="0 0 300 220" role="img" aria-label="Cartes de Garam">';
+        foreach ([[-20, 'art-card-a'], [0, 'art-card-b'], [20, 'art-card-c']] as [$rot, $k]) {
+            echo '<g transform="rotate(' . $rot . ' 150 215)"><rect x="102" y="28" width="96" height="150" rx="13" class="art-card ' . $k . '"/></g>';
+        }
+        echo '<text x="124" y="86" font-size="30" font-weight="800" class="art-suit">3</text><text x="124" y="124" font-size="36" class="art-suit">♣</text>';
+        echo '<text x="166" y="86" font-size="30" font-weight="800" class="art-ruby">7</text><text x="166" y="124" font-size="36" class="art-ruby">♦</text>';
+        echo '</svg>';
+        break;
     case 'belote':
         echo '<svg class="' . e($cls) . '" viewBox="0 0 300 220" role="img" aria-label="Cartes">';
         foreach ([[-24, 'art-card-a'], [0, 'art-card-b'], [24, 'art-card-c']] as [$rot, $k]) {
