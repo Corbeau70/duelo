@@ -2,9 +2,8 @@
    Zones : cartes jouées par l'adversaire (haut), tour en cours (centre),
    cartes jouées par le joueur (bas), main cliquable. Cartes rendues en SVG. */
 
-.board.gram{display:grid;gap:14px;justify-items:center;width:min(100%,640px);aspect-ratio:auto;padding:24px 22px;border-radius:8px;
-  background:linear-gradient(160deg,#14432E,var(--board-2));box-shadow:0 40px 80px -34px #000,inset 0 2px 0 rgba(255,255,255,.16),inset 0 -6px 14px rgba(0,0,0,.35)}
-
+.board.gram{display: flex;gap:14px;flex-direction: column;align-items:center;width:min(100%,640px);aspect-ratio:auto;padding:24px 22px;border-radius:8px;
+  background:linear-gradient(160deg,#14432E,var(--board-2));box-shadow:0 40px 80px -34px #000,inset 0 2px 0 rgba(255,255,255,.16),inset 0 -6px 14px rgba(0,0,0,.35);}
 /* En-tête : scores, manche, tour */
 .gram-head{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;font:600 .88rem var(--f-d);color:var(--tx-2)}
 .gram-score b{font:700 1.15rem var(--f-d);margin:0 4px}

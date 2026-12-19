@@ -16,9 +16,9 @@ UPDATE `games` SET `illustration` = 'belote.webp'     WHERE `slug` = 'belote'   
 --    L'image est optionnelle : si le fichier manque, un fond dégradé + une
 --    illustration vectorielle sont utilisés à la place.
 INSERT INTO `banners` (`pre_title`, `title`, `text`, `btn_direction`, `btn_msg`, `image`, `status`, `position`) VALUES
-('Nouveau', 'Puissance 4 est en ligne', 'Alignez quatre jetons avant votre adversaire. Duels en temps réel, files par niveau.', '/makasi/jeux/puissance4', 'Jouer maintenant', 'banner_puissance4.webp', 'active', 10),
-('Boutique', 'Rechargez vos Coins', '1 FCFA = 17 Coins. Achetez en quelques secondes et rejoignez la file qui vous correspond.', '/makasi/boutique', 'Acheter des Coins', 'banner_boutique.webp', 'active', 20),
-('Confrontations', 'Défiez les meilleurs joueurs', 'Rejoignez les files F à S, montez de rang et raflez le pot à chaque victoire.', '/makasi/jeux/puissance4', 'Participer maintenant', 'banner_confrontations.webp', 'active', 30),
-('Bientôt', 'Awalé, Dames, Yams, Belote', 'De nouveaux jeux arrivent sur la plateforme. Restez à l''affût.', '/makasi/jeux/awale', 'Découvrir', 'banner_nouveaute.webp', 'inactive', 40);
+('Nouveau', 'Puissance 4 est en ligne', 'Alignez quatre jetons avant votre adversaire. Duels en temps réel, files par niveau.', '/duelo/jeux/puissance4', 'Jouer maintenant', 'banner_puissance4.webp', 'active', 10),
+('Boutique', 'Rechargez vos Coins', '1 FCFA = 17 Coins. Achetez en quelques secondes et rejoignez la file qui vous correspond.', '/duelo/boutique', 'Acheter des Coins', 'banner_boutique.webp', 'active', 20),
+('Confrontations', 'Défiez les meilleurs joueurs', 'Rejoignez les files F à S, montez de rang et raflez le pot à chaque victoire.', '/duelo/jeux/puissance4', 'Participer maintenant', 'banner_confrontations.webp', 'active', 30),
+('Bientôt', 'Awalé, Dames, Yams, Belote', 'De nouveaux jeux arrivent sur la plateforme. Restez à l''affût.', '/duelo/jeux/awale', 'Découvrir', 'banner_nouveaute.webp', 'inactive', 40);
 -- La 4e bannière est inactive : elle démontre qu'une bannière désactivée
 -- n'apparaît jamais dans le carousel. Passez son status à 'active' pour la voir.

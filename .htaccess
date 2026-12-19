@@ -1,4 +1,4 @@
-# Redirige tout vers /public — fonctionne avec http://localhost/makasi/
+# Redirige tout vers /public — fonctionne avec http://localhost/duelo/
 Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
