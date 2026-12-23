@@ -11,7 +11,7 @@ Variables d'environnement (voir `.env.example`) :
 | `SASPAY_API_KEY` | Clé secrète de l'API (`sk_test_…` en test, `sk_live_…` en production). Jamais committée. |
 | `SASPAY_WEBHOOK_SECRET` | Secret de vérification HMAC des webhooks (tableau de bord SasPay). |
 | `SASPAY_BASE_URL` | Par défaut `https://api.saspay.me/api/v1`. |
-| `SASPAY_COUNTRY` | Code pays par défaut (`BJ`). |
+| `SASPAY_COUNTRY` | Code pays par défaut (`GA`). |
 | `SASPAY_RETURN_URL` | URL de retour optionnelle après paiement (ex. `https://<domaine>/duelo/boutique` ; facultatif : la confirmation ne repose jamais sur le retour navigateur). |
 | `SASPAY_TIMEOUT` | Timeout HTTP en secondes (20 par défaut). |
 | `COIN_RATE` / `COIN_WITHDRAW_RATE` | Dépôt : 1 FCFA = 17 Coins · Retrait : 19 Coins = 1 FCFA. |
@@ -67,7 +67,7 @@ Sans `SASPAY_API_KEY`, l'adaptateur n'est pas activé : seuls les moyens de dém
 
 ## 6. Points à valider en environnement de test SasPay
 
-- Les codes exacts des réseaux (`mtn`, `moov`, `card`) et le champ numéro (`msisdn`) attendus par `/payments/softpay/` — à confirmer dans la console de test.
+- Les codes exacts des réseaux (`airtel`, `mobicash`) et le champ numéro (`msisdn`) attendus par `/payments/softpay/` — à confirmer dans la console de test.
 - Le format exact des réponses (`data.id`, `data.status`, `checkout_url`) et des événements webhook — l'adaptateur tolère les deux formes (`data` imbriquée ou racine).
 - Le comportement de `return_url` (retour uniquement en cas de succès, jamais utilisé pour créditer).
 - Les retraits ne figurent pas explicitement dans le catalogue d'événements webhook : la confirmation s'appuie volontairement sur `/payouts/{id}/verify/` (source garantie), le tick interne jouant le rôle de filet de sécurité.
