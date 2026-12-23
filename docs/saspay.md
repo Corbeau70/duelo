@@ -12,7 +12,7 @@ Variables d'environnement (voir `.env.example`) :
 | `SASPAY_WEBHOOK_SECRET` | Secret de vérification HMAC des webhooks (tableau de bord SasPay). |
 | `SASPAY_BASE_URL` | Par défaut `https://api.saspay.me/api/v1`. |
 | `SASPAY_COUNTRY` | Code pays par défaut (`BJ`). |
-| `SASPAY_RETURN_URL` | URL de retour optionnelle après paiement (facultatif : la confirmation ne repose jamais sur le retour navigateur). |
+| `SASPAY_RETURN_URL` | URL de retour optionnelle après paiement (ex. `https://<domaine>/duelo/boutique` ; facultatif : la confirmation ne repose jamais sur le retour navigateur). |
 | `SASPAY_TIMEOUT` | Timeout HTTP en secondes (20 par défaut). |
 | `COIN_RATE` / `COIN_WITHDRAW_RATE` | Dépôt : 1 FCFA = 17 Coins · Retrait : 19 Coins = 1 FCFA. |
 | `MIN_WITHDRAW_COINS` / `MAX_WITHDRAW_COINS` | Bornes d'un retrait (1 900 / 950 000 Coins par défaut). |
@@ -22,8 +22,8 @@ Sans `SASPAY_API_KEY`, l'adaptateur n'est pas activé : seuls les moyens de dém
 
 ### Tableau de bord SasPay
 
-1. **Whitelist IP** : les retraits (`/payouts/initialize/`) exigent que l'IP publique du serveur soit whitelistée — sinon erreur `403 ip_not_whitelisted`.
-2. **Webhook** : déclarer `https://<domaine>/api/v1/shop/webhook/saspay` et récupérer le secret de signature (`SASPAY_WEBHOOK_SECRET`).
+1. **Whitelist IP** : les retraits (`/payouts/initialize/`) exigent que l'IP publique du serveur soit whitelistée — sinon erreur `403 ip_not_whitelisted`. Attention : c'est l'IP **sortante** du serveur (celle avec laquelle il appelle `api.saspay.me`), pas l'IP d'un tunnel ngrok (qui ne concerne que le trafic entrant). En local derrière ngrok : `curl ifconfig.me` depuis le serveur pour obtenir l'IP à déclarer (IP FAI, potentiellement dynamique).
+2. **Webhook** : déclarer `https://<domaine>/api/v1/shop/webhook/saspay` (sous-chemin du site inclus, ex. `/duelo`) et récupérer le secret de signature (`SASPAY_WEBHOOK_SECRET`). L'URL répond aussi en **GET** (sonde `{"status":"up"}`) pour les validations d'URL du tableau de bord ; en POST, une requête sans signature valide reçoit volontairement **403** — c'est le comportement attendu. Test rapide : `curl https://<domaine>/api/v1/shop/webhook/saspay` doit renvoyer `{"status":"up",...}`. L'inspecteur ngrok (`http://127.0.0.1:4040`) permet de voir et rejouer les webhooks reçus.
 3. **Clés** : copier la clé API (test puis production) dans le `.env` du serveur.
 
 ## 2. Flux de dépôt (FCFA → Coins)

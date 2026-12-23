@@ -50,6 +50,12 @@ final class ShopController extends Controller
         return $this->ok(['status' => $r['status']]);
     }
 
+    /** Sonde de disponibilité (validation d'URL par le tableau de bord du prestataire) : 200 sans aucun traitement. */
+    public function webhookPing(Request $req, array $p): Response
+    {
+        return $this->ok(['status' => 'up', 'provider' => $p['provider']]);
+    }
+
     /** Vérification serveur-à-serveur d'une commande SasPay en attente (complément du webhook). */
     public function refresh(Request $req, array $p): Response
     {

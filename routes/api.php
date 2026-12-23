@@ -49,6 +49,7 @@ return function (Router $r): void {
     $r->post("$v/shop/orders/{id:\d+}/simulate", [ShopController::class, 'simulate'], ['auth']);
     $r->post("$v/shop/orders/{id:\d+}/refresh", [ShopController::class, 'refresh'], ['auth']);
     $r->post("$v/shop/webhook/{provider}", [ShopController::class, 'webhook'], ['nocsrf']);
+    $r->get("$v/shop/webhook/{provider}", [ShopController::class, 'webhookPing'], ['nocsrf']);
 
     // Retraits (Coins → FCFA)
     $r->post("$v/shop/withdrawals/quote", [WithdrawalController::class, 'quote'], ['auth']);
