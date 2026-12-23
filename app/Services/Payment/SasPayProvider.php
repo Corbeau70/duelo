@@ -80,8 +80,11 @@ final class SasPayProvider
         $raw = curl_exec($ch);
         if ($raw === false) {
             $err = curl_error($ch);
+            $errno = curl_errno($ch);
             curl_close($ch);
-            throw new HttpException(502, 'Le prestataire SasPay est injoignable.', 'provider_unreachable', ['detail' => $err]);
+            self::log("transport_error $method $path curl#$errno $err");
+            $detail = Config::get('app.debug') ? " (erreur cURL #$errno : $err)" : '';
+            throw new HttpException(502, 'Le prestataire SasPay est injoignable' . $detail . '.', 'provider_unreachable');
         }
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         curl_close($ch);
@@ -89,6 +92,7 @@ final class SasPayProvider
         if ($status < 200 || $status >= 300) {
             $code = is_array($data) ? ($data['error']['code'] ?? $data['code'] ?? null) : null;
             $msg = is_array($data) ? ($data['error']['message'] ?? $data['message'] ?? null) : null;
+            self::log("http_error $method $path status=$status code=" . var_export($code, true) . ' body=' . substr((string) $raw, 0, 500));
             throw new HttpException(502, 'SasPay a refusé l\'opération' . ($msg ? ' : ' . $msg : '.'), 'provider_error', [
                 'http_status'   => $status,
                 'provider_code' => $code,
@@ -101,6 +105,15 @@ final class SasPayProvider
     {
         $d = $res['data'] ?? $res;
         return is_array($d) ? $d : [];
+    }
+
+    /** Journal des erreurs prestataire (storage/logs/saspay.log) pour le diagnostic. */
+    private static function log(string $line): void
+    {
+        $dir = ROOT . '/storage/logs';
+        if (is_dir($dir)) {
+            @file_put_contents($dir . '/saspay.log', '[' . gmdate('c') . '] ' . $line . PHP_EOL, FILE_APPEND);
+        }
     }
 
     private static function amount(int $xaf): string

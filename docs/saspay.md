@@ -65,7 +65,19 @@ Sans `SASPAY_API_KEY`, l'adaptateur n'est pas activé : seuls les moyens de dém
 - `payments` : colonnes `provider_payment_id`, `checkout_url`, `idempotency_key`, `msisdn`, `failure_reason` + index.
 - nouvelle table `withdrawals`.
 
-## 6. Points à valider en environnement de test SasPay
+## 7. Diagnostic « Le prestataire SasPay est injoignable »
+
+Cette erreur signifie un échec réseau avant toute réponse HTTP (ni refus SasPay, ni problème de clé). Les erreurs sont journalisées dans `storage/logs/saspay.log`, et avec `APP_DEBUG=true` le message affiche le code cURL :
+
+| Code cURL | Cause fréquente | Remède |
+|---|---|---|
+| 60 / 77 | Vérification TLS impossible (bundle CA manquant — classique sur Wamp) | Télécharger [cacert.pem](https://curl.se/ca/cacert.pem), puis dans `php.ini` : `curl.cainfo` et `openssl.cafile` pointant vers ce fichier, redémarrer Apache |
+| 6 | DNS : `api.saspay.me` non résolu | Vérifier la connexion / le DNS de la machine |
+| 7 / 28 | Connexion refusée ou timeout | Pare-feu, antivirus, proxy ou VPN qui bloque `api.saspay.me` ; tester depuis PowerShell : `curl.exe -I https://api.saspay.me --max-time 15` |
+
+Un blocage lié au whitelist IP ou à une clé invalide ne donne **pas** ce message : il renvoie « SasPay a refusé l'opération » avec le code du prestataire.
+
+## 8. Points à valider en environnement de test SasPay
 
 - Les codes exacts des réseaux (`airtel`, `mobicash`) et le champ numéro (`msisdn`) attendus par `/payments/softpay/` — à confirmer dans la console de test.
 - Le format exact des réponses (`data.id`, `data.status`, `checkout_url`) et des événements webhook — l'adaptateur tolère les deux formes (`data` imbriquée ou racine).
