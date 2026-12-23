@@ -116,7 +116,7 @@ $captured = [];
     }
     return [];
 };
-$p = $provider->startPayment(['id' => 12, 'amount_xaf' => 2500, 'provider_reference' => 'DUELO-XYZ', 'msisdn' => '0197000000'], ['network' => 'mtn']);
+$p = $provider->startPayment(['id' => 12, 'amount_xaf' => 2500, 'provider_reference' => 'DUELO-XYZ', 'msisdn' => '0197000000'], ['network' => 'airtel']);
 check($p === ['provider_payment_id' => 'pay_77', 'checkout_url' => 'https://checkout.saspay.me/s/abc', 'status' => 'pending'], 'startPayment : identifiant + checkout_url + statut');
 check($captured[0]['method'] === 'POST' && $captured[0]['path'] === '/payments/softpay/', 'dépôt : POST /payments/softpay/');
 check($captured[0]['idem'] === 'duelo-pay-12', 'dépôt : clé d\'idempotence stable par commande');
