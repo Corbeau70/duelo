@@ -101,9 +101,24 @@ final class WalletService
         });
     }
 
-    /** Crédit des Coins disponibles (achat, gain, remboursement, correction). */
-    public static function credit(int $userId, int $amount, string $type, string $ref, ?int $matchId = null, ?int $paymentId = null): void
+    /** Réservé → débité définitivement (retrait payé chez le prestataire). */
+    public static function settleReserved(int $userId, int $amount, string $type, string $ref): void
     {
+        Database::transaction(function () use ($userId, $amount, $type, $ref) {
+            $w = self::lock($userId);
+            if ((int) $w['balance_reserved'] < $amount) {
+                throw new HttpException(422, 'Solde réservé insuffisant.', 'insufficient_funds');
+            }
+            self::record((int) $w['id'], $type, $amount, $ref);
+            Database::run(
+                'UPDATE wallets SET balance_reserved = balance_reserved - ?, updated_at = ? WHERE id = ?',
+                [$amount, Util::now(), $w['id']]
+            );
+        });
+    }
+
+    /** Crédit des Coins disponibles (achat, gain, remboursement, correction). */
+    public static function credit(int $userId, int $amount, string $type, string $ref, ?int $matchId = null, ?int $paymentId = null): void    {
         Database::transaction(function () use ($userId, $amount, $type, $ref, $matchId, $paymentId) {
             $w = self::lock($userId);
             self::record((int) $w['id'], $type, $amount, $ref, $matchId, $paymentId);

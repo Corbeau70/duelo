@@ -5,7 +5,8 @@ namespace App\Controllers;
 
 use App\Core\{Auth, Config, Controller, Database, HttpException, Request, Response, Util, View};
 use App\Models\{Banner, Game, Queue};
-use App\Services\{AuthService, ExperienceService, PaymentService, RankingService, StatsService, WalletService};
+use App\Services\Payment\SasPayProvider;
+use App\Services\{AuthService, ExperienceService, PaymentService, RankingService, StatsService, WalletService, WithdrawalService};
 
 /** Pages HTML rendues côté serveur (les interactions passent ensuite par l'API JSON). */
 final class PageController extends Controller
@@ -116,11 +117,12 @@ final class PageController extends Controller
             'rate'    => (int) Config::get('app.coin_rate'),
             'min'     => (int) Config::get('app.min_purchase_xaf'),
             'max'     => (int) Config::get('app.max_purchase_xaf'),
-            'methods' => Config::get('services.payment.methods'),
+            'methods' => PaymentService::availableMethods(),
             'orders'  => PaymentService::orders($uid, $this->page($req), 6),
             'queues'  => $game ? Game::queues((int) $game['id'], Auth::user()) : [],
             'wallet'  => WalletService::summary($uid),
             'enabled' => (bool) Config::get('app.features.payments'),
+            'saspayReady' => (new SasPayProvider())->isConfigured(),
             'activeNav' => 'shop',
         ]);
     }
@@ -134,6 +136,12 @@ final class PageController extends Controller
             'summary' => WalletService::summary($uid),
             'tx'      => WalletService::transactions($uid, $this->page($req), 12, $type ?: null),
             'type'    => $type,
+            'withdrawEnabled' => (bool) Config::get('app.features.withdrawals'),
+            'wdRate'  => (int) Config::get('app.coin_withdraw_rate'),
+            'wdMin'   => (int) Config::get('app.min_withdraw_coins'),
+            'wdMax'   => (int) Config::get('app.max_withdraw_coins'),
+            'wdMethods' => WithdrawalService::payoutMethods(),
+            'withdrawals' => WithdrawalService::list($uid, $this->page($req), 5),
             'activeNav' => 'wallet',
         ]);
     }

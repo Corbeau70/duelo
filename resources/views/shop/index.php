@@ -3,7 +3,7 @@
   <div class="page-head-actions"><span class="chip chip-static"><?= icon('coin', 'ic-coin') ?> <b data-bind="coins"><?= coins($wallet['available']) ?></b> Coins</span></div></header>
 
 <div class="notice notice-info"><?= icon('info') ?>
-  <p><strong>Mode simulation.</strong> Les paiements sont simulés : aucun argent réel n'est débité. Le crédit suit pourtant le circuit complet — commande, confirmation signée du prestataire vérifiée par le serveur, crédit idempotent.</p></div>
+  <p><?php if ($saspayReady): ?><strong>Paiement réel via SasPay.</strong> Vos Coins sont crédités uniquement après confirmation vérifiée côté serveur. <?php endif; ?>Les moyens marqués <em>simulation</em> ne débitent rien : ils suivent le même circuit complet — commande, confirmation signée du prestataire, crédit idempotent.</p></div>
 
 <?php if (!$enabled): ?><div class="notice notice-warn"><?= icon('lock') ?><p>Les achats sont momentanément désactivés en attendant la validation réglementaire.</p></div><?php endif; ?>
 
@@ -20,9 +20,12 @@
       <p class="hint">1 FCFA = <?= $rate ?> Coins · de <?= number_format($min, 0, ',', ' ') ?> à <?= number_format($max, 0, ',', ' ') ?> FCFA par commande.</p>
       <fieldset class="methods"><legend>Moyen de paiement</legend>
         <?php $first = true; foreach ($methods as $key => $m): ?>
-          <label class="method"><input type="radio" name="method" value="<?= e($key) ?>" <?= $first ? 'checked' : '' ?>><span class="method-in"><b><?= e($m['label']) ?></b><small><?= e($m['hint']) ?></small></span></label>
+          <label class="method"><input type="radio" name="method" value="<?= e($key) ?>" data-provider="<?= e($m['provider'] ?? 'simulation') ?>" <?= $first ? 'checked' : '' ?>><span class="method-in"><b><?= e($m['label']) ?></b><small><?= e($m['hint']) ?></small></span></label>
         <?php $first = false; endforeach; ?>
       </fieldset>
+      <div class="field" id="msisdnField" hidden><label for="msisdn">Numéro de téléphone mobile</label>
+        <div class="amount-field"><input id="msisdn" name="msisdn" type="tel" inputmode="tel" placeholder="01 23 45 67 89" autocomplete="tel"><span class="suffix">Mobile</span></div>
+        <p class="hint">Le paiement vous sera envoyé sur ce numéro.</p></div>
       <p class="form-error" id="buyError" role="alert"></p>
       <button class="btn btn-gold btn-lg btn-block" id="payBtn" type="submit" <?= $enabled ? '' : 'disabled' ?>>Payer <span id="payLabel">1 000 FCFA</span></button>
     </form>
@@ -38,7 +41,7 @@
     <section class="card" id="ordersCard">
       <h2 class="h-sm">Mes achats</h2>
       <?php if (!$orders['rows']): ?><p class="muted small">Aucun achat pour le moment.</p><?php else: ?>
-      <ul class="orders" id="ordersList">
+      <ul class="orders" id="ordersList" data-pending-ids="<?= e(implode(',', array_map(fn($o) => $o['provider'] === 'saspay' && $o['status'] === 'pending' ? $o['id'] : '', $orders['rows']))) ?>">
         <?php foreach ($orders['rows'] as $o): ?>
         <li><div><b><?= coins($o['coins']) ?> Coins</b><span class="muted small"><?= fmt_date($o['created_at']) ?> · <?= e($o['method_label']) ?></span><code class="ref"><?= e($o['reference']) ?></code></div>
           <div class="order-right"><b><?= number_format($o['amount_xaf'], 0, ',', ' ') ?> FCFA</b><span class="badge badge-<?= e($o['status']) ?>"><?= ['pending' => 'En attente', 'confirmed' => 'Confirmé', 'failed' => 'Échoué', 'cancelled' => 'Annulé', 'refunded' => 'Remboursé'][$o['status']] ?? e($o['status']) ?></span></div></li>

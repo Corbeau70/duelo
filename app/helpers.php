@@ -80,6 +80,7 @@ function tx_label(string $type): string
         'match_entry'         => 'Engagement dans une partie',
         'match_reward'        => 'Gain après victoire',
         'match_refund'        => 'Remboursement (match nul)',
+        'withdrawal'          => 'Retrait de Coins',
         'correction'          => 'Correction administrative',
     ][$type] ?? $type;
 }
@@ -89,7 +90,7 @@ function tx_sign(string $type): int
 {
     return match ($type) {
         'purchase_credit', 'reservation_release', 'match_reward', 'match_refund' => 1,
-        'reservation' => -1,
+        'reservation', 'withdrawal' => -1,
         default => 0,
     };
 }
