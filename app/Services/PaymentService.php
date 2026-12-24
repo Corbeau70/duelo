@@ -90,6 +90,7 @@ final class PaymentService
         $mCfg = Config::get('services.payment.methods')[$method] ?? [];
         $idem = 'duelo-pay-' . $id;
         Database::run('UPDATE payments SET idempotency_key = ? WHERE id = ?', [$idem, $id]);
+        $p['customer'] = self::customerOf((int) $p['user_id'], (string) ($p['msisdn'] ?? ''));
         try {
             $res = (self::provider(SasPayProvider::NAME))->startPayment($p, is_array($mCfg) ? $mCfg : []);
         } catch (HttpException $e) {
@@ -103,6 +104,19 @@ final class PaymentService
             'UPDATE payments SET provider_payment_id = ?, checkout_url = ? WHERE id = ?',
             [$res['provider_payment_id'], $res['checkout_url'], $id]
         );
+    }
+
+    /** Profil client attendu par SasPay (email, prénom, nom, téléphone). */
+    public static function customerOf(int $userId, string $phone): array
+    {
+        $u = Database::one('SELECT username, email FROM users WHERE id = ?', [$userId]);
+        $name = mb_substr(trim((string) ($u['username'] ?? 'Client')), 0, 50) ?: 'Client';
+        return [
+            'email'      => (string) ($u['email'] ?? ''),
+            'first_name' => $name,
+            'last_name'  => $name,
+            'phone'      => $phone,
+        ];
     }
 
     /** Simule la réussite du paiement chez le prestataire, qui notifie ensuite le serveur. */

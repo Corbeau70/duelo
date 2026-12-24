@@ -91,7 +91,7 @@ final class SasPayProvider
         $data = json_decode((string) $raw, true);
         if ($status < 200 || $status >= 300) {
             $code = is_array($data) ? ($data['error']['code'] ?? $data['code'] ?? null) : null;
-            $msg = is_array($data) ? ($data['error']['message'] ?? $data['message'] ?? null) : null;
+            $msg = self::providerMessage($data);
             self::log("http_error $method $path status=$status code=" . var_export($code, true) . ' body=' . substr((string) $raw, 0, 500));
             throw new HttpException(502, 'SasPay a refusé l\'opération' . ($msg ? ' : ' . $msg : '.'), 'provider_error', [
                 'http_status'   => $status,
@@ -99,6 +99,36 @@ final class SasPayProvider
             ]);
         }
         return is_array($data) ? $data : [];
+    }
+
+    /** Extrait un message lisible de l'enveloppe d'erreur SasPay (detail, message ou erreurs de champs). */
+    private static function providerMessage(mixed $data): string
+    {
+        if (!is_array($data)) {
+            return '';
+        }
+        $err = $data['error'] ?? null;
+        if (is_string($err)) {
+            return $err;
+        }
+        if (is_array($err)) {
+            if (isset($err['detail']) && is_string($err['detail'])) {
+                return $err['detail'];
+            }
+            if (isset($err['message']) && is_string($err['message'])) {
+                return $err['message'];
+            }
+            $parts = [];
+            foreach ($err as $field => $msgs) {
+                if (is_array($msgs)) {
+                    $parts[] = $field . ' : ' . implode(', ', array_map('strval', $msgs));
+                }
+            }
+            if ($parts !== []) {
+                return implode(' ; ', $parts);
+            }
+        }
+        return (string) ($data['message'] ?? '');
     }
 
     private static function unwrap(array $res): array
@@ -121,16 +151,21 @@ final class SasPayProvider
         return number_format($xaf, 2, '.', '');
     }
 
-    /** Dépôt : lance un SoftPay (push mobile money) ; checkout_url peut être fourni pour une redirection. */
+    /**
+     * Dépôt : lance un SoftPay (push mobile money) ; checkout_url peut être fourni pour une redirection.
+     * Contrat API : amount (chaîne décimale), currency, country, network, customer (email, first_name,
+     * last_name, phone) requis ; description, metadata optionnels.
+     */
     public function startPayment(array $payment, array $methodCfg): array
     {
         $payload = [
-            'amount'     => self::amount((int) $payment['amount_xaf']),
-            'currency'   => (string) ($this->cfg('currency') ?: 'XAF'),
-            'network'    => (string) ($methodCfg['network'] ?? ''),
-            'msisdn'     => (string) ($payment['msisdn'] ?? ''),
-            'reference'  => (string) $payment['provider_reference'],
-            'metadata'   => ['payment_ref' => (string) $payment['provider_reference'], 'payment_id' => (int) $payment['id']],
+            'amount'      => self::amount((int) $payment['amount_xaf']),
+            'currency'    => (string) ($this->cfg('currency') ?: 'XAF'),
+            'country'     => (string) ($this->cfg('country') ?: 'GA'),
+            'network'     => (string) ($methodCfg['network'] ?? ''),
+            'description' => 'Achat de Coins Duelo',
+            'customer'    => is_array($payment['customer'] ?? null) ? $payment['customer'] : [],
+            'metadata'    => ['payment_ref' => (string) $payment['provider_reference'], 'payment_id' => (int) $payment['id']],
         ];
         $returnUrl = (string) ($this->cfg('return_url') ?: '');
         if ($returnUrl !== '') {
@@ -152,15 +187,20 @@ final class SasPayProvider
         return ['status' => self::mapStatus((string) (self::unwrap($res)['status'] ?? ''))];
     }
 
-    /** Retrait : initialise un payout vers le numéro du joueur (IP du serveur whitelistée chez SasPay). */
+    /**
+     * Retrait : initialise un payout vers le numéro du joueur (IP du serveur whitelistée chez SasPay).
+     * Contrat API : amount, currency, country, customer, method (code réseau du pays) et
+     * recipient {msisdn} requis ; metadata optionnel.
+     */
     public function requestPayout(array $withdrawal, array $methodCfg): array
     {
         $payload = [
             'amount'    => self::amount((int) $withdrawal['amount_xaf']),
             'currency'  => (string) ($this->cfg('currency') ?: 'XAF'),
-            'network'   => (string) ($methodCfg['network'] ?? ''),
-            'msisdn'    => (string) $withdrawal['recipient_msisdn'],
-            'reference' => 'DUELO-WD-' . $withdrawal['id'],
+            'country'   => (string) ($this->cfg('country') ?: 'GA'),
+            'customer'  => is_array($withdrawal['customer'] ?? null) ? $withdrawal['customer'] : [],
+            'method'    => (string) ($methodCfg['network'] ?? ''),
+            'recipient' => ['msisdn' => (string) $withdrawal['recipient_msisdn']],
             'metadata'  => ['withdrawal_id' => (int) $withdrawal['id']],
         ];
         $res = $this->request('POST', '/payouts/initialize/', $payload, 'duelo-wd-' . $withdrawal['id']);

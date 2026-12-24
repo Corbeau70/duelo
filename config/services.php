@@ -8,8 +8,9 @@ return [
     'payment' => [
         'methods' => [
             // Moyens réels (SasPay — Gabon) — visibles uniquement quand SASPAY_API_KEY est configurée
-            'airtel_money' => ['label' => 'Airtel Money',          'hint' => 'Mobile money — dépôt et retrait', 'provider' => 'saspay', 'network' => 'airtel',   'payout' => true],
-            'moov_money'   => ['label' => 'Moov Money (Mobicash)', 'hint' => 'Mobile money — dépôt et retrait', 'provider' => 'saspay', 'network' => 'mobicash', 'payout' => true],
+            // Codes réseau au format SasPay (pattern documenté : mtn_bj) — à confirmer via GET /countries/
+            'airtel_money' => ['label' => 'Airtel Money',          'hint' => 'Mobile money — dépôt et retrait', 'provider' => 'saspay', 'network' => 'airtel_ga', 'payout' => true],
+            'moov_money'   => ['label' => 'Moov Money (Mobicash)', 'hint' => 'Mobile money — dépôt et retrait', 'provider' => 'saspay', 'network' => 'moov_ga',   'payout' => true],
             // Moyens de démonstration (aucun débit réel, même circuit de confirmation signée)
             'demo_airtel' => ['label' => 'Airtel Money (démo)', 'hint' => 'Mode simulation — aucun débit réel', 'provider' => 'simulation'],
             'demo_card'   => ['label' => 'Carte bancaire (démo)', 'hint' => 'Mode simulation — aucun débit réel', 'provider' => 'simulation'],

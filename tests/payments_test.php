@@ -116,17 +116,20 @@ $captured = [];
     }
     return [];
 };
-$p = $provider->startPayment(['id' => 12, 'amount_xaf' => 2500, 'provider_reference' => 'DUELO-XYZ', 'msisdn' => '0197000000'], ['network' => 'airtel']);
+$p = $provider->startPayment(['id' => 12, 'amount_xaf' => 2500, 'provider_reference' => 'DUELO-XYZ', 'msisdn' => '0197000000', 'customer' => ['email' => 'joueur@duelo.test', 'first_name' => 'Corbeau', 'last_name' => 'Corbeau', 'phone' => '+2410197000000']], ['network' => 'airtel_ga']);
 check($p === ['provider_payment_id' => 'pay_77', 'checkout_url' => 'https://checkout.saspay.me/s/abc', 'status' => 'pending'], 'startPayment : identifiant + checkout_url + statut');
 check($captured[0]['method'] === 'POST' && $captured[0]['path'] === '/payments/softpay/', 'dépôt : POST /payments/softpay/');
 check($captured[0]['idem'] === 'duelo-pay-12', 'dépôt : clé d\'idempotence stable par commande');
 check($captured[0]['body']['amount'] === '2500.00', 'dépôt : montant en chaîne décimale');
 check($captured[0]['body']['metadata']['payment_ref'] === 'DUELO-XYZ', 'dépôt : référence interne dans metadata');
+check($captured[0]['body']['country'] === 'GA', 'dépôt : pays Gabon');
+check(($captured[0]['body']['customer']['email'] ?? '') === 'joueur@duelo.test' && ($captured[0]['body']['customer']['phone'] ?? '') === '+2410197000000', 'dépôt : profil client complet (email, téléphone)');
 check($provider->verifyPayment('pay_77')['status'] === 'success', 'verifyPayment : SUCCESS => success');
-$w = $provider->requestPayout(['id' => 7, 'amount_xaf' => 500, 'recipient_msisdn' => '0197111122'], ['network' => 'moov']);
+$w = $provider->requestPayout(['id' => 7, 'amount_xaf' => 500, 'recipient_msisdn' => '0197111122', 'customer' => ['email' => 'joueur@duelo.test', 'first_name' => 'Corbeau', 'last_name' => 'Corbeau', 'phone' => '+2410197111122']], ['network' => 'moov_ga']);
 check($w['provider_payout_id'] === 'po_55', 'requestPayout : identifiant du payout');
 check($captured[2]['path'] === '/payouts/initialize/' && $captured[2]['idem'] === 'duelo-wd-7', 'retrait : POST /payouts/initialize/ avec clé duelo-wd:{id}');
-check($captured[2]['body']['amount'] === '500.00' && $captured[2]['body']['msisdn'] === '0197111122', 'retrait : montant et numéro du joueur');
+check($captured[2]['body']['amount'] === '500.00' && ($captured[2]['body']['recipient']['msisdn'] ?? '') === '0197111122', 'retrait : montant et recipient.msisdn');
+check($captured[2]['body']['method'] === 'moov_ga' && ($captured[2]['body']['customer']['email'] ?? '') === 'joueur@duelo.test', 'retrait : method (code réseau) et profil client');
 check($provider->verifyPayout('po_55')['status'] === 'failed', 'verifyPayout : FAILED => failed');
 \App\Services\Payment\SasPayProvider::$transport = null;
 

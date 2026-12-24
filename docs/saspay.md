@@ -79,7 +79,7 @@ Un blocage lié au whitelist IP ou à une clé invalide ne donne **pas** ce mess
 
 ## 8. Points à valider en environnement de test SasPay
 
-- Les codes exacts des réseaux (`airtel`, `mobicash`) et le champ numéro (`msisdn`) attendus par `/payments/softpay/` — à confirmer dans la console de test.
+- Les codes exacts des réseaux (`airtel_ga`, `moov_ga` — format `réseau_pays`, à confirmer via `GET /countries/`) et le champ numéro (`msisdn`) attendus par `/payments/softpay/` — à confirmer dans la console de test.
 - Le format exact des réponses (`data.id`, `data.status`, `checkout_url`) et des événements webhook — l'adaptateur tolère les deux formes (`data` imbriquée ou racine).
 - Le comportement de `return_url` (retour uniquement en cas de succès, jamais utilisé pour créditer).
 - Les retraits ne figurent pas explicitement dans le catalogue d'événements webhook : la confirmation s'appuie volontairement sur `/payouts/{id}/verify/` (source garantie), le tick interne jouant le rôle de filet de sécurité.

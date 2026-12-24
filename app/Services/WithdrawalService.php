@@ -86,7 +86,12 @@ final class WithdrawalService
         $mCfg = $methods[$method];
         try {
             $res = (new SasPayProvider())->requestPayout(
-                ['id' => $id, 'amount_xaf' => $q['amount_xaf'], 'recipient_msisdn' => $msisdn],
+                [
+                    'id'               => $id,
+                    'amount_xaf'       => $q['amount_xaf'],
+                    'recipient_msisdn' => $msisdn,
+                    'customer'         => PaymentService::customerOf($userId, $msisdn),
+                ],
                 is_array($mCfg) ? $mCfg : []
             );
         } catch (HttpException $e) {
@@ -120,7 +125,12 @@ final class WithdrawalService
         }
         $mCfg = Config::get('services.payment.methods')[$w['method']] ?? [];
         $res = (new SasPayProvider())->requestPayout(
-            ['id' => (int) $w['id'], 'amount_xaf' => (int) $w['amount_xaf'], 'recipient_msisdn' => (string) $w['recipient_msisdn']],
+            [
+                'id'               => (int) $w['id'],
+                'amount_xaf'       => (int) $w['amount_xaf'],
+                'recipient_msisdn' => (string) $w['recipient_msisdn'],
+                'customer'         => PaymentService::customerOf((int) $w['user_id'], (string) $w['recipient_msisdn']),
+            ],
             is_array($mCfg) ? $mCfg : []
         );
         Database::run(
