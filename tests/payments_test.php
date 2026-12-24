@@ -97,6 +97,17 @@ check($provider->parseNotification('not json') === null, 'corps illisible ignor�
 $n = $provider->parseNotification(json_encode(['event' => 'transaction.success', 'data' => ['id' => 'pay_9', 'amount' => '2500.00']]));
 check($n !== null && $n['reference'] === '' && $n['payment_id'] === 'pay_9', 'sans metadata : rattrapage par identifiant prestataire');
 
+/* ============ ADAPTATEUR SASPAY : normalisation des numéros ============ */
+echo "SASPAY — normalisation MSISDN\n";
+$norm = '\App\Services\Payment\SasPayProvider::normalizeMsisdn';
+check($norm('07 12 34 56') === '+2417123456', 'numéro local gabonais → +2417123456');
+check($norm('07123456') === '+2417123456', 'numéro local sans espaces');
+check($norm('+241 07 12 34 56') === '+24107123456', 'format international préservé');
+check($norm('0024107123456') === '+24107123456', 'préfixe 00 converti');
+check($norm('241 07 12 34 56') === '+24107123456', 'indicatif saisi sans « + » : non doublé');
+check($norm('12345') === '', 'numéro trop court rejeté');
+check($norm('') === '', 'numéro vide rejeté');
+
 /* ============ ADAPTATEUR SASPAY : appels API (transport simulé) ============ */
 echo "SASPAY — appels API\n";
 $captured = [];

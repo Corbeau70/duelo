@@ -67,9 +67,9 @@ final class WithdrawalService
         if ((string) ($methods[$method]['provider'] ?? '') !== SasPayProvider::NAME) {
             throw new HttpException(422, 'Retrait non pris en charge pour ce moyen.', 'validation', ['method' => 'Choisissez un moyen de réception compatible.']);
         }
-        $msisdn = trim($msisdn);
-        if (!preg_match('/^\+?\d{8,15}$/', $msisdn)) {
-            throw new HttpException(422, 'Numéro invalide.', 'validation', ['msisdn' => 'Saisissez un numéro de téléphone valide (8 à 15 chiffres).']);
+        $msisdn = SasPayProvider::normalizeMsisdn(trim($msisdn), (string) (Config::get('services.payment.saspay.dial_code') ?? '241'));
+        if ($msisdn === '') {
+            throw new HttpException(422, 'Numéro invalide.', 'validation', ['msisdn' => 'Saisissez un numéro de mobile valide (format local ou +241…).']);
         }
         $q = self::quote($coins);
 

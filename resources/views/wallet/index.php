@@ -31,7 +31,7 @@ $wdStatus = ['pending' => 'En attente', 'processing' => 'En cours', 'completed' 
         <?php $first = false; endforeach; ?>
       </fieldset>
       <div class="field"><label for="wdMsisdn">Numéro de réception</label>
-        <div class="amount-field"><input id="wdMsisdn" name="msisdn" type="tel" inputmode="tel" placeholder="01 23 45 67 89" autocomplete="tel" required><span class="suffix">Mobile</span></div>
+        <div class="amount-field"><input id="wdMsisdn" name="msisdn" type="tel" inputmode="tel" placeholder="07 12 34 56" autocomplete="tel" required><span class="suffix">Mobile</span></div>
         <p class="hint">Les Coins restent réservés jusqu'à confirmation du paiement par le prestataire.</p></div>
       <p class="form-error" id="wdError" role="alert"></p>
       <button class="btn btn-gold btn-lg btn-block" id="wdBtn" type="submit"><?= icon('send') ?> Demander le retrait <span id="wdLabel">100 FCFA</span></button>

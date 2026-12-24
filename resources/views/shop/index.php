@@ -24,8 +24,8 @@
         <?php $first = false; endforeach; ?>
       </fieldset>
       <div class="field" id="msisdnField" hidden><label for="msisdn">Numéro de téléphone mobile</label>
-        <div class="amount-field"><input id="msisdn" name="msisdn" type="tel" inputmode="tel" placeholder="01 23 45 67 89" autocomplete="tel"><span class="suffix">Mobile</span></div>
-        <p class="hint">Le paiement vous sera envoyé sur ce numéro.</p></div>
+        <div class="amount-field"><input id="msisdn" name="msisdn" type="tel" inputmode="tel" placeholder="07 12 34 56" autocomplete="tel"><span class="suffix">Mobile</span></div>
+        <p class="hint">Le paiement vous sera envoyé sur ce numéro (format local ou +241…).</p></div>
       <p class="form-error" id="buyError" role="alert"></p>
       <button class="btn btn-gold btn-lg btn-block" id="payBtn" type="submit" <?= $enabled ? '' : 'disabled' ?>>Payer <span id="payLabel">1 000 FCFA</span></button>
     </form>

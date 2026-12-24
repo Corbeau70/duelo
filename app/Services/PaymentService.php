@@ -71,6 +71,13 @@ final class PaymentService
         }
         $providerName = self::providerForMethod($method);
         $q = self::quote($amountXaf);
+        $msisdn = trim($msisdn);
+        if ($providerName === SasPayProvider::NAME) {
+            $msisdn = SasPayProvider::normalizeMsisdn($msisdn, (string) (Config::get('services.payment.saspay.dial_code') ?? '241'));
+            if ($msisdn === '') {
+                throw new HttpException(422, 'Numéro invalide.', 'validation', ['msisdn' => 'Saisissez un numéro de mobile valide (format local ou +241…).']);
+            }
+        }
         $ref = ($providerName === SasPayProvider::NAME ? 'DUELO-' : 'SIM-') . strtoupper(bin2hex(random_bytes(6)));
         $id = Database::insert(
             "INSERT INTO payments (user_id, provider, method, provider_reference, msisdn, amount_xaf, coins_amount, status, created_at)

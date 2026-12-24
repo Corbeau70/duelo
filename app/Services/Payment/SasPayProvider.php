@@ -217,8 +217,34 @@ final class SasPayProvider
         return ['status' => self::mapStatus((string) (self::unwrap($res)['status'] ?? ''))];
     }
 
-    /** Normalise les statuts SasPay vers success | failed | pending. */
-    public static function mapStatus(string $status): string
+    /**
+     * Normalise un numéro vers le MSISDN international attendu par SasPay :
+     * « 07 12 34 56 » → « +2417123456 » (indicatif du pays configuré), « +241… » et « 00241… » inchangés
+     * (espaces et séparateurs retirés). Renvoie « » si le résultat est hors bornes (8 à 15 chiffres).
+     */
+    public static function normalizeMsisdn(string $raw, string $dialCode = '241'): string
+    {
+        $raw = trim($raw);
+        if ($raw === '') {
+            return '';
+        }
+        if ($raw[0] === '+') {
+            $digits = preg_replace('/\D+/', '', $raw);
+        } elseif (str_starts_with($raw, '00')) {
+            $digits = '+' . preg_replace('/\D+/', '', substr($raw, 2));
+        } else {
+            $digits = preg_replace('/\D+/', '', $raw);
+            if ($digits !== '' && $digits[0] === '0') {
+                $digits = substr($digits, 1);
+            }
+            $digits = ($dialCode !== '' && str_starts_with($digits, $dialCode) && strlen($digits) > strlen($dialCode))
+                ? '+' . $digits
+                : '+' . $dialCode . $digits;
+        }
+        return preg_match('/^\+\d{8,15}$/', $digits) ? $digits : '';
+    }
+
+    /** Normalise les statuts SasPay vers success | failed | pending. */    public static function mapStatus(string $status): string
     {
         return match (strtoupper(trim($status))) {
             'SUCCESS', 'SUCCESSFUL', 'COMPLETED', 'PAID' => 'success',

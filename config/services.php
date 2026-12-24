@@ -20,6 +20,7 @@ return [
             'webhook_secret' => Env::get('SASPAY_WEBHOOK_SECRET', ''),
             'base_url'       => Env::get('SASPAY_BASE_URL', 'https://api.saspay.me/api/v1'),
             'country'        => Env::get('SASPAY_COUNTRY', 'GA'),
+            'dial_code'      => Env::get('SASPAY_DIAL_CODE', '241'),
             'currency'       => 'XAF',
             'return_url'     => Env::get('SASPAY_RETURN_URL', ''),
             'timeout'        => Env::int('SASPAY_TIMEOUT', 20),
