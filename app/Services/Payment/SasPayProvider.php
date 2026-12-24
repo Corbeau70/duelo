@@ -229,13 +229,16 @@ final class SasPayProvider
             return '';
         }
         if ($raw[0] === '+') {
-            $digits = preg_replace('/\D+/', '', $raw);
+            $digits = '+' . preg_replace('/\D+/', '', $raw);
         } elseif (str_starts_with($raw, '00')) {
             $digits = '+' . preg_replace('/\D+/', '', substr($raw, 2));
         } else {
             $digits = preg_replace('/\D+/', '', $raw);
             if ($digits !== '' && $digits[0] === '0') {
                 $digits = substr($digits, 1);
+            }
+            if (strlen($digits) < 6) {
+                return '';
             }
             $digits = ($dialCode !== '' && str_starts_with($digits, $dialCode) && strlen($digits) > strlen($dialCode))
                 ? '+' . $digits
