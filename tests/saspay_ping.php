@@ -7,7 +7,6 @@ declare(strict_types=1);
 error_reporting(E_ALL);
 
 define('ROOT', dirname(__DIR__));
-\App\Core\Env::load(ROOT . '/.env');
 
 spl_autoload_register(function (string $class): void {
     if (str_starts_with($class, 'App\\')) {
@@ -15,6 +14,8 @@ spl_autoload_register(function (string $class): void {
         if (is_file($file)) { require $file; return; }
     }
 });
+
+\App\Core\Env::load(ROOT . '/.env');
 
 $cfg = \App\Core\Config::get('services.payment.saspay', []);
 $base = rtrim((string) ($cfg['base_url'] ?? ''), '/');
