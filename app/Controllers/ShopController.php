@@ -10,7 +10,7 @@ final class ShopController extends Controller
 {
     public function quote(Request $req, array $p): Response
     {
-        return $this->ok(PaymentService::quote((int) $req->input('amount_xaf', 0)));
+        return $this->ok(PaymentService::quote((int) $req->input('amount_xaf', 0), (string) $req->input('method', '')));
     }
 
     public function createOrder(Request $req, array $p): Response

@@ -21,6 +21,7 @@ return [
             'base_url'       => Env::get('SASPAY_BASE_URL', 'https://api.saspay.me/api/v1'),
             'country'        => Env::get('SASPAY_COUNTRY', 'GA'),
             'dial_code'      => Env::get('SASPAY_DIAL_CODE', '241'),
+            'fee_percent'    => (float) Env::get('SASPAY_FEE_PERCENT', '3.5'),   // frais affichés et facturés en ADD_ON
             'currency'       => 'XAF',
             'return_url'     => Env::get('SASPAY_RETURN_URL', ''),
             'timeout'        => Env::int('SASPAY_TIMEOUT', 20),

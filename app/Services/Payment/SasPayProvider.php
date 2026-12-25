@@ -159,13 +159,14 @@ final class SasPayProvider
     public function startPayment(array $payment, array $methodCfg): array
     {
         $payload = [
-            'amount'      => self::amount((int) $payment['amount_xaf']),
-            'currency'    => (string) ($this->cfg('currency') ?: 'XAF'),
-            'country'     => (string) ($this->cfg('country') ?: 'GA'),
-            'network'     => (string) ($methodCfg['network'] ?? ''),
-            'description' => 'Achat de Coins Duelo',
-            'customer'    => is_array($payment['customer'] ?? null) ? $payment['customer'] : [],
-            'metadata'    => ['payment_ref' => (string) $payment['provider_reference'], 'payment_id' => (int) $payment['id']],
+            'amount'          => self::amount((int) $payment['amount_xaf']),
+            'currency'        => (string) ($this->cfg('currency') ?: 'XAF'),
+            'country'         => (string) ($this->cfg('country') ?: 'GA'),
+            'network'         => (string) ($methodCfg['network'] ?? ''),
+            'description'     => 'Achat de Coins Duelo',
+            'fee_charge_mode' => 'ADD_ON',
+            'customer'        => is_array($payment['customer'] ?? null) ? $payment['customer'] : [],
+            'metadata'        => ['payment_ref' => (string) $payment['provider_reference'], 'payment_id' => (int) $payment['id']],
         ];
         $returnUrl = (string) ($this->cfg('return_url') ?: '');
         if ($returnUrl !== '') {
@@ -218,33 +219,16 @@ final class SasPayProvider
     }
 
     /**
-     * Normalise un numéro vers le MSISDN international attendu par SasPay :
-     * « 07 12 34 56 » → « +2417123456 » (indicatif du pays configuré), « +241… » et « 00241… » inchangés
-     * (espaces et séparateurs retirés). Renvoie « » si le résultat est hors bornes (8 à 15 chiffres).
+     * Valide et renvoie le MSISDN au format international gabonais exigé : « +241 » suivi de 7 à 8
+     * chiffres (indicatif configurable via SASPAY_DIAL_CODE). Tout autre format est refusé (« »).
      */
     public static function normalizeMsisdn(string $raw, string $dialCode = '241'): string
     {
         $raw = trim($raw);
-        if ($raw === '') {
+        if ($raw === '' || !preg_match('/^\+' . preg_quote($dialCode, '/') . '\d{7,8}$/', $raw)) {
             return '';
         }
-        if ($raw[0] === '+') {
-            $digits = '+' . preg_replace('/\D+/', '', $raw);
-        } elseif (str_starts_with($raw, '00')) {
-            $digits = '+' . preg_replace('/\D+/', '', substr($raw, 2));
-        } else {
-            $digits = preg_replace('/\D+/', '', $raw);
-            if ($digits !== '' && $digits[0] === '0') {
-                $digits = substr($digits, 1);
-            }
-            if (strlen($digits) < 6) {
-                return '';
-            }
-            $digits = ($dialCode !== '' && str_starts_with($digits, $dialCode) && strlen($digits) > strlen($dialCode))
-                ? '+' . $digits
-                : '+' . $dialCode . $digits;
-        }
-        return preg_match('/^\+\d{8,15}$/', $digits) ? $digits : '';
+        return $raw;
     }
 
     /** Normalise les statuts SasPay vers success | failed | pending. */    public static function mapStatus(string $status): string

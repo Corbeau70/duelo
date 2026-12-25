@@ -36,21 +36,34 @@ function throws(callable $fn, int $status, string $label): void {
 echo "DEPOTS — quote\n";
 $q = \App\Services\PaymentService::quote(1000);
 check($q['coins'] === 17000, '1 000 FCFA = 17 000 Coins');
+check($q['fee_xaf'] === 0 && $q['total_xaf'] === 1000, 'sans moyen SasPay : aucun frais');
 check(\App\Services\PaymentService::quote(500)['coins'] === 8500, '500 FCFA = 8 500 Coins');
 check(\App\Services\PaymentService::quote(10000)['coins'] === 170000, '10 000 FCFA = 170 000 Coins');
-throws(fn() => \App\Services\PaymentService::quote(50), 422, 'montant sous le minimum refusé');
+throws(fn() => \App\Services\PaymentService::quote(499), 422, 'dépôt de 499 FCFA refusé (minimum 500)');
+check(\App\Services\PaymentService::quote(500)['amount_xaf'] === 500, 'dépôt de 500 FCFA accepté');
 throws(fn() => \App\Services\PaymentService::quote(600000), 422, 'montant au-dessus du maximum refusé');
 
-/* ============ RETRAITS : conversion Coins → FCFA (19 Coins = 1 FCFA) ============ */
+/* Frais SasPay : calculés côté serveur, Coins crédités sur le MONTANT du dépôt (hors frais) */
+echo "DEPOTS — frais (ADD_ON)\n";
+$q = \App\Services\PaymentService::quote(1000, 'airtel_money');
+check($q['fee_percent'] === 3.5, 'taux de frais depuis la configuration (3,5 %)');
+check($q['fee_xaf'] === 35, 'frais de 1 000 FCFA = 35 FCFA (arrondi au centime supérieur)');
+check($q['total_xaf'] === 1035, 'total à payer = 1 035 FCFA');
+check($q['coins'] === 17000, 'Coins crédités calculés sur 1 000 FCFA, pas sur 1 035');
+$q = \App\Services\PaymentService::quote(501, 'airtel_money');
+check($q['fee_xaf'] === 18, 'frais arrondis au FCFA supérieur (17,535 → 18)');
+check($q['total_xaf'] === 519, 'total à payer = 519 FCFA');
+
+/* ============ RETRAITS : conversion Coins → FCFA (19 Coins = 1 FCFA, partie entière) ============ */
 echo "RETRAITS — quote\n";
-$q = \App\Services\WithdrawalService::quote(1900);
-check($q['amount_xaf'] === 100, '1 900 Coins = 100 FCFA');
-check(\App\Services\WithdrawalService::quote(9500)['amount_xaf'] === 500, '9 500 Coins = 500 FCFA');
+$q = \App\Services\WithdrawalService::quote(90000);
+check($q['amount_xaf'] === 4736, '90 000 Coins = 4 736 FCFA (partie entière de 4 736,84)');
+check($q['debited_coins'] === 89984, 'seuls 89 984 Coins sont débités (4 736 × 19), reliquat conservé');
+$q = \App\Services\WithdrawalService::quote(48000);
+check($q['amount_xaf'] === 2526 && $q['debited_coins'] === 47994, '48 000 Coins = 2 526 FCFA (minimum accepté)');
 check(\App\Services\WithdrawalService::quote(95000)['amount_xaf'] === 5000, '95 000 Coins = 5 000 FCFA');
-check(\App\Services\WithdrawalService::quote(19000)['amount_xaf'] === 1000, '19 000 Coins = 1 000 FCFA');
-throws(fn() => \App\Services\WithdrawalService::quote(1000), 422, 'montant sous le minimum refusé');
+throws(fn() => \App\Services\WithdrawalService::quote(47999), 422, 'retrait de 47 999 Coins refusé (minimum 48 000)');
 throws(fn() => \App\Services\WithdrawalService::quote(1000000), 422, 'montant au-dessus du maximum refusé');
-throws(fn() => \App\Services\WithdrawalService::quote(1901), 422, 'montant non multiple du taux refusé');
 
 /* Moyens de réception : uniquement les méthodes SasPay avec payout (simulation => aucun retrait) */
 echo "RETRAITS — moyens de réception\n";
@@ -97,16 +110,16 @@ check($provider->parseNotification('not json') === null, 'corps illisible ignor�
 $n = $provider->parseNotification(json_encode(['event' => 'transaction.success', 'data' => ['id' => 'pay_9', 'amount' => '2500.00']]));
 check($n !== null && $n['reference'] === '' && $n['payment_id'] === 'pay_9', 'sans metadata : rattrapage par identifiant prestataire');
 
-/* ============ ADAPTATEUR SASPAY : normalisation des numéros ============ */
-echo "SASPAY — normalisation MSISDN\n";
+/* ============ ADAPTATEUR SASPAY : validation des numéros (+241XXXXXXXX exclusif) ============ */
+echo "SASPAY — validation MSISDN\n";
 $norm = '\App\Services\Payment\SasPayProvider::normalizeMsisdn';
-check($norm('07 12 34 56') === '+2417123456', 'numéro local gabonais → +2417123456');
-check($norm('07123456') === '+2417123456', 'numéro local sans espaces');
-check($norm('+241 07 12 34 56') === '+24107123456', 'format international préservé');
-check($norm('0024107123456') === '+24107123456', 'préfixe 00 converti');
-check($norm('241 07 12 34 56') === '+24107123456', 'indicatif saisi sans « + » : non doublé');
-check($norm('12345') === '', 'numéro trop court rejeté');
-check($norm('') === '', 'numéro vide rejeté');
+check($norm('+24106000000') === '+24106000000', 'format international gabonais accepté (+241 + 8 chiffres)');
+check($norm('+2411234567') === '+2411234567', 'format international gabonais accepté (+241 + 7 chiffres)');
+check($norm('07 12 34 56') === '', 'format local refusé');
+check($norm('24107123456') === '', 'indicatif sans « + » refusé');
+check($norm('+33612345678') === '', 'mauvais indicatif refusé');
+check($norm('+241123456789') === '', 'nombre de chiffres incorrect refusé');
+check($norm('') === '', 'numéro vide refusé');
 
 /* ============ ADAPTATEUR SASPAY : appels API (transport simulé) ============ */
 echo "SASPAY — appels API\n";
@@ -134,6 +147,7 @@ check($captured[0]['idem'] === 'duelo-pay-12', 'dépôt : clé d\'idempotence st
 check($captured[0]['body']['amount'] === '2500.00', 'dépôt : montant en chaîne décimale');
 check($captured[0]['body']['metadata']['payment_ref'] === 'DUELO-XYZ', 'dépôt : référence interne dans metadata');
 check($captured[0]['body']['country'] === 'GA', 'dépôt : pays Gabon');
+check($captured[0]['body']['fee_charge_mode'] === 'ADD_ON', 'dépôt : frais en ADD_ON (payés en supplément par le payeur)');
 check(($captured[0]['body']['customer']['email'] ?? '') === 'joueur@duelo.test' && ($captured[0]['body']['customer']['phone'] ?? '') === '+2410197000000', 'dépôt : profil client complet (email, téléphone)');
 check($provider->verifyPayment('pay_77')['status'] === 'success', 'verifyPayment : SUCCESS => success');
 $w = $provider->requestPayout(['id' => 7, 'amount_xaf' => 500, 'recipient_msisdn' => '0197111122', 'customer' => ['email' => 'joueur@duelo.test', 'first_name' => 'Corbeau', 'last_name' => 'Corbeau', 'phone' => '+2410197111122']], ['network' => 'moov_ga']);

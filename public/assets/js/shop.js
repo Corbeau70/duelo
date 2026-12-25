@@ -17,7 +17,7 @@
     $$('.preset').forEach((p) => p.classList.toggle('is-active', +p.dataset.amount === v));
   };
   amount.addEventListener('input', update);
-  $$('.preset').forEach((p) => p.addEventListener('click', () => { amount.value = p.dataset.amount; update(); }));
+  $$('.preset').forEach((p) => p.addEventListener('click', () => { amount.value = p.dataset.amount; update(); refreshQuote(); }));
   update();
 
   const selectedMethod = () => form.elements.method.value || '';
@@ -26,8 +26,32 @@
     return r ? r.dataset.provider : 'simulation';
   };
   const syncMsisdn = () => { msisdnField.hidden = providerOf(selectedMethod()) !== 'saspay'; };
-  $$('input[name="method"]').forEach((r) => r.addEventListener('change', syncMsisdn));
+  $$('input[name="method"]').forEach((r) => r.addEventListener('change', () => { syncMsisdn(); refreshQuote(); }));
   syncMsisdn();
+
+  /* Règle des frais : calculée par le serveur (POST /shop/quote) — le JS ne fait qu'afficher. */
+  const feeBase = $('#feeBase'), feeRow = $('#feeRow'), feePct = $('#feePct'), feeVal = $('#feeVal'), feeTotal = $('#feeTotal'), feeCoins = $('#feeCoins');
+  let quoteTimer = null;
+  const refreshQuote = async () => {
+    const v = value();
+    if (feeBase) feeBase.textContent = fmt(v) + ' FCFA';
+    if (feeTotal) feeTotal.textContent = fmt(v) + ' FCFA';
+    if (feeCoins) feeCoins.textContent = fmt(v * rate) + ' Coins';
+    if (v < min || v > max || providerOf(selectedMethod()) !== 'saspay') { if (feeRow) feeRow.hidden = true; return; }
+    clearTimeout(quoteTimer);
+    quoteTimer = setTimeout(async () => {
+      try {
+        const q = await api('/shop/quote', { method: 'POST', body: { amount_xaf: v, method: selectedMethod() } });
+        feePct.textContent = String(q.fee_percent).replace('.', ',') + ' %';
+        feeVal.textContent = fmt(q.fee_xaf) + ' FCFA';
+        feeTotal.textContent = fmt(q.total_xaf) + ' FCFA';
+        feeCoins.textContent = fmt(q.coins) + ' Coins';
+        feeRow.hidden = q.fee_xaf <= 0;
+      } catch { /* hors bornes : le serveur refuse, on garde l'affichage local */ }
+    }, 250);
+  };
+  amount.addEventListener('input', refreshQuote);
+  refreshQuote();
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const simSteps = ['Commande enregistrée', 'Connexion au prestataire', 'Validation du paiement', 'Confirmation vérifiée par le serveur', 'Crédit des Coins'];
@@ -62,22 +86,28 @@
     e.preventDefault(); err.textContent = '';
     const v = value(), method = selectedMethod(), provider = providerOf(method);
     if (v < min || v > max) { err.textContent = `Saisissez un montant entre ${fmt(min)} et ${fmt(max)} FCFA.`; amount.focus(); return; }
-    if (provider === 'saspay' && !/^\+?\d{8,15}$/.test(msisdn.value.replace(/[\s.-]/g, ''))) {
-      err.textContent = 'Saisissez un numéro de téléphone mobile valide.'; msisdn.focus(); return;
+    if (provider === 'saspay' && !/^\+241\d{7,8}$/.test(msisdn.value.trim())) {
+      err.textContent = 'Saisissez un numéro au format international gabonais (+241XXXXXXXX).'; msisdn.focus(); return;
     }
     $('#payBtn').classList.add('is-busy');
     let order;
     try {
-      order = await api('/shop/orders', { method: 'POST', body: { amount_xaf: v, method, msisdn: msisdn.value.replace(/[\s.-]/g, '') } });
+      order = await api('/shop/orders', { method: 'POST', body: { amount_xaf: v, method, msisdn: msisdn.value.trim() } });
     } catch (ex) {
       err.textContent = (ex.fields && (ex.fields.amount_xaf || ex.fields.method || ex.fields.msisdn)) || ex.message;
       $('#payBtn').classList.remove('is-busy'); return;
     }
 
     const list = provider === 'saspay' ? saspaySteps : simSteps;
+    const feeLine = order.fee_xaf > 0
+      ? `<div class="fee-break"><div class="fee-row"><span>Montant du dépôt</span><b>${fmt(order.amount_xaf)} FCFA</b></div>
+         <div class="fee-row"><span>Frais de transaction</span><b>${fmt(order.fee_xaf)} FCFA</b></div>
+         <div class="fee-row fee-total"><span>Total à payer</span><b>${fmt(order.total_xaf)} FCFA</b></div>
+         <div class="fee-row"><span>Coins crédités</span><b>${fmt(order.coins)} Coins</b></div></div>`
+      : `<p><b>${fmt(order.amount_xaf)} FCFA</b> → <b class="pos">${fmt(order.coins)} Coins</b></p>`;
     body.innerHTML = `<h2 id="payTitle">Paiement ${esc(order.method_label)}</h2>
       <p class="muted">${provider === 'saspay' ? 'Paiement réel via SasPay — ' : 'Mode simulation — aucun débit réel. '}Référence <code class="ref">${esc(order.reference)}</code></p>
-      <p><b>${fmt(order.amount_xaf)} FCFA</b> → <b class="pos">${fmt(order.coins)} Coins</b></p><div id="payState">${stepsHtml(provider === 'saspay' ? 1 : 1, list)}</div>`;
+      ${feeLine}<div id="payState">${stepsHtml(1, list)}</div>`;
     if (!dlg.open) dlg.showModal();
     dlg.addEventListener('cancel', (c) => c.preventDefault(), { once: true });
     const state = $('#payState');

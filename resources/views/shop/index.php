@@ -17,15 +17,21 @@
       <div class="field"><label for="amount">Ou saisissez librement</label>
         <div class="amount-field"><input id="amount" name="amount" type="number" inputmode="numeric" min="<?= $min ?>" max="<?= $max ?>" step="1" value="1000" required><span class="suffix">FCFA</span></div></div>
       <div class="convert" aria-live="polite"><span class="muted">Vous recevrez</span><b><?= icon('coin', 'ic-coin') ?><span id="coinsOut">17 000</span></b><span class="muted">Coins</span></div>
-      <p class="hint">1 FCFA = <?= $rate ?> Coins · de <?= number_format($min, 0, ',', ' ') ?> à <?= number_format($max, 0, ',', ' ') ?> FCFA par commande.</p>
+      <div class="fee-break" id="feeBreak" aria-live="polite">
+        <div class="fee-row"><span>Montant du dépôt</span><b id="feeBase">1 000 FCFA</b></div>
+        <div class="fee-row" id="feeRow" hidden><span>Frais de transaction (<span id="feePct">3,5 %</span>)</span><b id="feeVal">35 FCFA</b></div>
+        <div class="fee-row fee-total"><span>Total à payer</span><b id="feeTotal">1 000 FCFA</b></div>
+        <div class="fee-row"><span>Coins crédités</span><b id="feeCoins">17 000 Coins</b></div>
+      </div>
+      <p class="hint">1 FCFA = <?= $rate ?> Coins · de <?= number_format($min, 0, ',', ' ') ?> à <?= number_format($max, 0, ',', ' ') ?> FCFA par commande. Les Coins sont calculés sur le montant du dépôt, hors frais.</p>
       <fieldset class="methods"><legend>Moyen de paiement</legend>
         <?php $first = true; foreach ($methods as $key => $m): ?>
           <label class="method"><input type="radio" name="method" value="<?= e($key) ?>" data-provider="<?= e($m['provider'] ?? 'simulation') ?>" <?= $first ? 'checked' : '' ?>><span class="method-in"><b><?= e($m['label']) ?></b><small><?= e($m['hint']) ?></small></span></label>
         <?php $first = false; endforeach; ?>
       </fieldset>
       <div class="field" id="msisdnField" hidden><label for="msisdn">Numéro de téléphone mobile</label>
-        <div class="amount-field"><input id="msisdn" name="msisdn" type="tel" inputmode="tel" placeholder="07 12 34 56" autocomplete="tel"><span class="suffix">Mobile</span></div>
-        <p class="hint">Le paiement vous sera envoyé sur ce numéro (format local ou +241…).</p></div>
+        <div class="amount-field"><input id="msisdn" name="msisdn" type="tel" inputmode="tel" placeholder="+241XXXXXXXX" autocomplete="tel"><span class="suffix">Mobile</span></div>
+        <p class="hint">Format international gabonais obligatoire (+241…). Le paiement vous sera envoyé sur ce numéro.</p></div>
       <p class="form-error" id="buyError" role="alert"></p>
       <button class="btn btn-gold btn-lg btn-block" id="payBtn" type="submit" <?= $enabled ? '' : 'disabled' ?>>Payer <span id="payLabel">1 000 FCFA</span></button>
     </form>

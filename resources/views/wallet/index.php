@@ -19,20 +19,20 @@ $wdStatus = ['pending' => 'En attente', 'processing' => 'En cours', 'completed' 
     <form id="wdForm" class="form" novalidate data-rate="<?= $wdRate ?>" data-min="<?= $wdMin ?>" data-max="<?= $wdMax ?>">
       <h2 id="wd-title">Retirer des Coins</h2>
       <div class="presets" role="group" aria-label="Montants rapides">
-        <?php foreach ([1900, 9500, 19000, 95000] as $v): if ($v >= $wdMin && $v <= $wdMax): ?><button type="button" class="preset" data-amount="<?= $v ?>"><?= coins($v) ?> <small>Coins</small></button><?php endif; endforeach; ?>
+        <?php foreach ([48000, 95000, 190000, 475000] as $v): if ($v >= $wdMin && $v <= $wdMax): ?><button type="button" class="preset" data-amount="<?= $v ?>"><?= coins($v) ?> <small>Coins</small></button><?php endif; endforeach; ?>
       </div>
       <div class="field"><label for="wdCoins">Ou saisissez librement</label>
-        <div class="amount-field"><input id="wdCoins" name="coins" type="number" inputmode="numeric" min="<?= $wdMin ?>" max="<?= $wdMax ?>" step="<?= $wdRate ?>" value="1900" required><span class="suffix">Coins</span></div></div>
-      <div class="convert" aria-live="polite"><span class="muted">Vous recevrez</span><b><span id="wdOut">100</span></b><span class="muted">FCFA</span></div>
-      <p class="hint"><?= $wdRate ?> Coins = 1 FCFA · de <?= coins($wdMin) ?> à <?= coins($wdMax) ?> Coins par retrait.</p>
+        <div class="amount-field"><input id="wdCoins" name="coins" type="number" inputmode="numeric" min="<?= $wdMin ?>" max="<?= $wdMax ?>" step="1" value="48000" required><span class="suffix">Coins</span></div></div>
+      <div class="convert" aria-live="polite"><span class="muted">Vous recevrez</span><b><span id="wdOut">2 526</span></b><span class="muted">FCFA</span></div>
+      <p class="hint"><?= $wdRate ?> Coins = 1 FCFA, arrondi à l'entier inférieur · de <?= coins($wdMin) ?> à <?= coins($wdMax) ?> Coins par retrait. Les Coins non convertis restent dans votre portefeuille.</p>
       <fieldset class="methods"><legend>Moyen de réception</legend>
         <?php $first = true; foreach ($wdMethods as $key => $m): ?>
           <label class="method"><input type="radio" name="method" value="<?= e($key) ?>" <?= $first ? 'checked' : '' ?>><span class="method-in"><b><?= e($m['label']) ?></b><small><?= e($m['hint']) ?></small></span></label>
         <?php $first = false; endforeach; ?>
       </fieldset>
       <div class="field"><label for="wdMsisdn">Numéro de réception</label>
-        <div class="amount-field"><input id="wdMsisdn" name="msisdn" type="tel" inputmode="tel" placeholder="07 12 34 56" autocomplete="tel" required><span class="suffix">Mobile</span></div>
-        <p class="hint">Les Coins restent réservés jusqu'à confirmation du paiement par le prestataire.</p></div>
+        <div class="amount-field"><input id="wdMsisdn" name="msisdn" type="tel" inputmode="tel" placeholder="+241XXXXXXXX" autocomplete="tel" required><span class="suffix">Mobile</span></div>
+        <p class="hint">Format international gabonais obligatoire (+241…). Les Coins restent réservés jusqu'à confirmation du paiement par le prestataire.</p></div>
       <p class="form-error" id="wdError" role="alert"></p>
       <button class="btn btn-gold btn-lg btn-block" id="wdBtn" type="submit"><?= icon('send') ?> Demander le retrait <span id="wdLabel">100 FCFA</span></button>
     </form>

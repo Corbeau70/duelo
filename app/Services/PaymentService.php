@@ -48,7 +48,12 @@ final class PaymentService
         };
     }
 
-    public static function quote(int $amountXaf): array
+    /**
+     * Devis d'un dépôt : Coins crédités calculés sur le MONTANT DU DÉPÔT (hors frais), frais SasPay
+     * (mode ADD_ON — payés en supplément par le payeur) estimés côté serveur à partir de la
+     * configuration (SASPAY_FEE_PERCENT). Simulation : aucun frais.
+     */
+    public static function quote(int $amountXaf, string $method = ''): array
     {
         $min = (int) Config::get('app.min_purchase_xaf');
         $max = (int) Config::get('app.max_purchase_xaf');
@@ -58,7 +63,15 @@ final class PaymentService
             ]);
         }
         $rate = (int) Config::get('app.coin_rate');
-        return ['amount_xaf' => $amountXaf, 'rate' => $rate, 'coins' => $amountXaf * $rate, 'min' => $min, 'max' => $max];
+        $q = ['amount_xaf' => $amountXaf, 'rate' => $rate, 'coins' => $amountXaf * $rate, 'min' => $min, 'max' => $max, 'fee_percent' => 0.0, 'fee_xaf' => 0, 'total_xaf' => $amountXaf];
+        if ($method !== '' && self::providerForMethod($method) === SasPayProvider::NAME) {
+            $pct = (float) Config::get('services.payment.saspay.fee_percent', 0);
+            $fee = $pct > 0 ? (int) ceil($amountXaf * $pct / 100) : 0;
+            $q['fee_percent'] = $pct;
+            $q['fee_xaf'] = $fee;
+            $q['total_xaf'] = $amountXaf + $fee;
+        }
+        return $q;
     }
 
     public static function createOrder(int $userId, int $amountXaf, string $method, string $msisdn = ''): array
@@ -70,19 +83,19 @@ final class PaymentService
             throw new HttpException(422, 'Moyen de paiement invalide.', 'validation', ['method' => 'Choisissez un moyen de paiement.']);
         }
         $providerName = self::providerForMethod($method);
-        $q = self::quote($amountXaf);
+        $q = self::quote($amountXaf, $method);
         $msisdn = trim($msisdn);
         if ($providerName === SasPayProvider::NAME) {
             $msisdn = SasPayProvider::normalizeMsisdn($msisdn, (string) (Config::get('services.payment.saspay.dial_code') ?? '241'));
             if ($msisdn === '') {
-                throw new HttpException(422, 'Numéro invalide.', 'validation', ['msisdn' => 'Saisissez un numéro de mobile valide (format local ou +241…).']);
+                throw new HttpException(422, 'Numéro invalide.', 'validation', ['msisdn' => 'Saisissez un numéro au format international gabonais (+241XXXXXXXX).']);
             }
         }
         $ref = ($providerName === SasPayProvider::NAME ? 'DUELO-' : 'SIM-') . strtoupper(bin2hex(random_bytes(6)));
         $id = Database::insert(
-            "INSERT INTO payments (user_id, provider, method, provider_reference, msisdn, amount_xaf, coins_amount, status, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
-            [$userId, $providerName, $method, $ref, $msisdn !== '' ? $msisdn : null, $q['amount_xaf'], $q['coins'], Util::now()]
+            "INSERT INTO payments (user_id, provider, method, provider_reference, msisdn, amount_xaf, coins_amount, fee_xaf, status, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
+            [$userId, $providerName, $method, $ref, $msisdn !== '' ? $msisdn : null, $q['amount_xaf'], $q['coins'], $providerName === SasPayProvider::NAME ? $q['fee_xaf'] : null, Util::now()]
         );
         if ($providerName === SasPayProvider::NAME) {
             self::startSasPay($id, $method);
@@ -199,7 +212,12 @@ final class PaymentService
             if (!$p) {
                 throw new HttpException(404, 'Paiement inconnu.', 'not_found');
             }
-            if ((int) $p['amount_xaf'] !== (int) $notif['amount_xaf']) {
+            // SasPay (ADD_ON) peut rapporter le montant de base ou le montant débité au payeur (base + frais)
+            $expected = [(int) $p['amount_xaf']];
+            if ($p['fee_xaf'] !== null) {
+                $expected[] = (int) $p['amount_xaf'] + (int) $p['fee_xaf'];
+            }
+            if (!in_array((int) $notif['amount_xaf'], $expected, true)) {
                 throw new HttpException(422, 'Montant incohérent.', 'amount_mismatch');
             }
             if ($p['status'] === 'confirmed') {
@@ -229,7 +247,7 @@ final class PaymentService
     public static function find(int $id, int $userId): array
     {
         $p = Database::one(
-            'SELECT id, provider, method, provider_reference, amount_xaf, coins_amount, status, checkout_url, confirmed_at, created_at
+            'SELECT id, provider, method, provider_reference, amount_xaf, coins_amount, fee_xaf, status, checkout_url, confirmed_at, created_at
              FROM payments WHERE id = ? AND user_id = ?',
             [$id, $userId]
         );
@@ -250,6 +268,8 @@ final class PaymentService
             'reference'    => $p['provider_reference'],
             'amount_xaf'   => (int) $p['amount_xaf'],
             'coins'        => (int) $p['coins_amount'],
+            'fee_xaf'      => (int) ($p['fee_xaf'] ?? 0),
+            'total_xaf'    => (int) $p['amount_xaf'] + (int) ($p['fee_xaf'] ?? 0),
             'status'       => $p['status'],
             'checkout_url' => $p['checkout_url'] ?? null,
             'confirmed_at_ms' => Util::ms($p['confirmed_at']),
@@ -262,7 +282,7 @@ final class PaymentService
     {
         $total = (int) Database::val('SELECT COUNT(*) FROM payments WHERE user_id = ?', [$userId]);
         $rows = Database::all(
-            'SELECT id, provider, method, provider_reference, amount_xaf, coins_amount, status, checkout_url, confirmed_at, created_at
+            'SELECT id, provider, method, provider_reference, amount_xaf, coins_amount, fee_xaf, status, checkout_url, confirmed_at, created_at
              FROM payments WHERE user_id = ? ORDER BY id DESC LIMIT ' . (int) $perPage . ' OFFSET ' . (int) (($page - 1) * $perPage),
             [$userId]
         );

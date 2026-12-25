@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 define('ROOT', dirname(__DIR__));
-define('ASSET_VERSION', '1.4.0');
+define('ASSET_VERSION', '1.5.0');
 
 spl_autoload_register(static function (string $class): void {
     if (str_starts_with($class, 'App\\')) {

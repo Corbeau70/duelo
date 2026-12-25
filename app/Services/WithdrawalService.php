@@ -25,6 +25,11 @@ use App\Services\Payment\SasPayProvider;
  */
 final class WithdrawalService
 {
+    /**
+     * Devis d'un retrait : 19 Coins = 1 FCFA, montant FCFA arrondi à l'ENTIER INFÉRIEUR
+     * (ex. 90 000 Coins → 4 736 FCFA). Seuls les Coins convertis (4 736 × 19 = 89 984) sont
+     * débités : le reliquat (16 Coins) reste dans le portefeuille.
+     */
     public static function quote(int $coins): array
     {
         $rate = (int) Config::get('app.coin_withdraw_rate');
@@ -35,12 +40,11 @@ final class WithdrawalService
                 'coins' => 'Saisissez un montant entre ' . coins($min) . ' et ' . coins($max) . ' Coins.',
             ]);
         }
-        if ($rate <= 0 || $coins % $rate !== 0) {
-            throw new HttpException(422, 'Montant invalide.', 'validation', [
-                'coins' => "Le montant doit être un multiple de {$rate} Coins (" . ($rate) . ' Coins = 1 FCFA).',
-            ]);
+        if ($rate <= 0) {
+            throw new HttpException(500, 'Taux de conversion invalide.', 'config');
         }
-        return ['coins' => $coins, 'rate' => $rate, 'amount_xaf' => intdiv($coins, $rate), 'min' => $min, 'max' => $max];
+        $xaf = intdiv($coins, $rate);
+        return ['coins' => $coins, 'rate' => $rate, 'amount_xaf' => $xaf, 'debited_coins' => $xaf * $rate, 'min' => $min, 'max' => $max];
     }
 
     /** Moyens de réception acceptés pour un retrait (champ payout des méthodes SasPay). */
@@ -69,7 +73,7 @@ final class WithdrawalService
         }
         $msisdn = SasPayProvider::normalizeMsisdn(trim($msisdn), (string) (Config::get('services.payment.saspay.dial_code') ?? '241'));
         if ($msisdn === '') {
-            throw new HttpException(422, 'Numéro invalide.', 'validation', ['msisdn' => 'Saisissez un numéro de mobile valide (format local ou +241…).']);
+            throw new HttpException(422, 'Numéro invalide.', 'validation', ['msisdn' => 'Saisissez un numéro au format international gabonais (+241XXXXXXXX).']);
         }
         $q = self::quote($coins);
 
@@ -77,9 +81,9 @@ final class WithdrawalService
             $id = Database::insert(
                 "INSERT INTO withdrawals (user_id, provider, method, recipient_msisdn, amount_xaf, coins_amount, status, idempotency_key, created_at, updated_at)
                  VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)",
-                [$userId, SasPayProvider::NAME, $method, $msisdn, $q['amount_xaf'], $q['coins'], 'duelo-wd-' . bin2hex(random_bytes(8)), Util::now(), Util::now()]
+                [$userId, SasPayProvider::NAME, $method, $msisdn, $q['amount_xaf'], $q['debited_coins'], 'duelo-wd-' . bin2hex(random_bytes(8)), Util::now(), Util::now()]
             );
-            WalletService::reserve($userId, $q['coins'], 'withdrawal-hold:' . $id);
+            WalletService::reserve($userId, $q['debited_coins'], 'withdrawal-hold:' . $id);
             return $id;
         });
 

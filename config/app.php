@@ -11,10 +11,10 @@ return [
 
     // Économie (configurable — RG-004) : dépôt 1 FCFA = 17 Coins, retrait 19 Coins = 1 FCFA
     'coin_rate'          => Env::int('COIN_RATE', 17),
-    'min_purchase_xaf'   => 100,
+    'min_purchase_xaf'   => 500,
     'max_purchase_xaf'   => 500000,
     'coin_withdraw_rate' => Env::int('COIN_WITHDRAW_RATE', 19),
-    'min_withdraw_coins' => Env::int('MIN_WITHDRAW_COINS', 1900),
+    'min_withdraw_coins' => Env::int('MIN_WITHDRAW_COINS', 48000),
     'max_withdraw_coins' => Env::int('MAX_WITHDRAW_COINS', 950000),
 
     // Règles

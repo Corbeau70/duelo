@@ -21,10 +21,9 @@
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); err.textContent = '';
-    const v = value(), method = (form.elements.method.value || ''), phone = msisdn.value.replace(/[\s.-]/g, '');
+    const v = value(), method = (form.elements.method.value || ''), phone = msisdn.value.trim();
     if (v < min || v > max) { err.textContent = `Saisissez un montant entre ${fmt(min)} et ${fmt(max)} Coins.`; coinsIn.focus(); return; }
-    if (v % rate !== 0) { err.textContent = `Le montant doit être un multiple de ${rate} Coins (${rate} Coins = 1 FCFA).`; coinsIn.focus(); return; }
-    if (!/^\+?\d{8,15}$/.test(phone)) { err.textContent = 'Saisissez un numéro de téléphone valide.'; msisdn.focus(); return; }
+    if (!/^\+241\d{7,8}$/.test(phone)) { err.textContent = 'Saisissez un numéro au format international gabonais (+241XXXXXXXX).'; msisdn.focus(); return; }
     $('#wdBtn').classList.add('is-busy');
     let wd;
     try {

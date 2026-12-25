@@ -12,10 +12,12 @@ Variables d'environnement (voir `.env.example`) :
 | `SASPAY_WEBHOOK_SECRET` | Secret de vérification HMAC des webhooks (tableau de bord SasPay). |
 | `SASPAY_BASE_URL` | Par défaut `https://api.saspay.me/api/v1`. |
 | `SASPAY_COUNTRY` | Code pays par défaut (`GA`). |
+| `SASPAY_DIAL_CODE` | Indicatif attendu pour les numéros : format `+241` + 7 à 8 chiffres, exclusif. |
+| `SASPAY_FEE_PERCENT` | Taux de frais SasPay affiché et facturé en `ADD_ON` (3,5 par défaut). |
 | `SASPAY_RETURN_URL` | URL de retour optionnelle après paiement (ex. `https://<domaine>/duelo/boutique` ; facultatif : la confirmation ne repose jamais sur le retour navigateur). |
 | `SASPAY_TIMEOUT` | Timeout HTTP en secondes (20 par défaut). |
 | `COIN_RATE` / `COIN_WITHDRAW_RATE` | Dépôt : 1 FCFA = 17 Coins · Retrait : 19 Coins = 1 FCFA. |
-| `MIN_WITHDRAW_COINS` / `MAX_WITHDRAW_COINS` | Bornes d'un retrait (1 900 / 950 000 Coins par défaut). |
+| `MIN_WITHDRAW_COINS` / `MAX_WITHDRAW_COINS` | Bornes d'un retrait (48 000 / 950 000 Coins par défaut). Conversion 19 Coins = 1 FCFA, arrondie à l'entier inférieur ; les Coins non convertis restent dans le portefeuille. |
 | `PAYMENTS_ENABLED` / `WITHDRAWALS_ENABLED` | Interrupteurs fonctionnels. |
 
 Sans `SASPAY_API_KEY`, l'adaptateur n'est pas activé : seuls les moyens de démonstration (simulation, aucun débit réel) sont proposés, le site reste fonctionnel.
@@ -33,12 +35,12 @@ Sans `SASPAY_API_KEY`, l'adaptateur n'est pas activé : seuls les moyens de dém
 3. **Crédit des Coins uniquement** après :
    - webhook `transaction.success` **signé** (HMAC SHA-256 sur `{timestamp}.{corps}`, fenêtre 300 s, en-têtes `X-Webhook-Signature` / `X-Webhook-Timestamp`), **ou**
    - `GET /payments/{id}/verify/` (polling client, rechargé automatiquement).
-   Montant et référence contrôlés ; crédit idempotent (`purchase:{id}`) ; jamais de crédit sur le simple retour navigateur.
+   Frais en `fee_charge_mode: ADD_ON` (payés en supplément par le payeur, taux `SASPAY_FEE_PERCENT` affiché avant paiement) ; Coins crédités sur le montant du dépôt, hors frais. Montant contrôlé (base ou base + frais) ; crédit idempotent (`purchase:{id}`) ; jamais de crédit sur le simple retour navigateur.
 4. Les événements sans effet (`transaction.created`, `settlement.*`, `wallet_transfer.*`) sont acquittés (2xx) sans action.
 
 ## 3. Flux de retrait (Coins → FCFA)
 
-1. `POST /api/v1/shop/withdrawals` — dans une même transaction SQL : insertion du retrait (`pending`) **et réservation des Coins** (disponible → réservé). Solde insuffisant ou montant non multiple de 19 => refus, rien n'est écrit.
+1. `POST /api/v1/shop/withdrawals` — dans une même transaction SQL : insertion du retrait (`pending`) **et réservation des Coins convertis** (montant FCFA × 19). Solde insuffisant ou montant sous le minimum (48 000 Coins) => refus, rien n'est écrit.
 2. `POST /payouts/initialize/` avec clé d'idempotence `duelo-wd:{id}`. Le retrait passe en `processing` (payout id SasPay stocké).
 3. Confirmation **exclusivement** via `GET /payouts/{id}/verify/` (`POST /api/v1/shop/withdrawals/{id}/refresh`, tick interne `/api/v1/internal/tick` toutes les 2 min minimum) :
    - payout `SUCCESS` → Coins réservés débités définitivement (`withdrawal:{id}`), retrait `completed`, notification au joueur ;
