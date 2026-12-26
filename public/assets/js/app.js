@@ -7,7 +7,9 @@
   const nf = new Intl.NumberFormat('fr-FR');
   const fmt = (n) => nf.format(Math.round(Number(n) || 0));
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const icon = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
+  const icon = (n, c = '') => n === 'coin'
+    ? `<img class="ic ${c}" src="${url('assets/img/piece.webp')}?v=${D.v}" alt="" aria-hidden="true" loading="lazy">`
+    : `<svg class="ic ${c}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
   const url = (p) => D.base + '/' + String(p).replace(/^\//, '');
   const onMatchPage = () => !!$('#match');
 

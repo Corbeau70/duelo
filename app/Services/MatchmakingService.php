@@ -59,7 +59,7 @@ final class MatchmakingService
             throw new HttpException(409, $who . $verb(' êtes', ' est') . " déjà inscrit dans une file d'attente.", 'in_queue');
         }
         if ((int) $u['balance_available'] < (int) $queue['entry_amount']) {
-            throw new HttpException(422, $subject === null ? 'Solde insuffisant pour rejoindre cette file.' : $subject . " n'a pas assez de Coins.", 'insufficient_funds');
+            throw new HttpException(422, $subject === null ? 'Solde insuffisant pour rejoindre cette file.' : $subject . " n'a pas assez de Ravs.", 'insufficient_funds');
         }
     }
 

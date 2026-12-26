@@ -93,7 +93,7 @@ final class PaymentService
                 Database::run("UPDATE payments SET status = 'confirmed', confirmed_at = ? WHERE id = ?", [Util::now(), $p['id']]);
                 NotificationService::create(
                     (int) $p['user_id'], 'purchase', 'Achat confirmé',
-                    coins((int) $p['coins_amount']) . ' Coins ont été ajoutés à votre portefeuille.', url('portefeuille')
+                    coins((int) $p['coins_amount']) . ' Ravs ont été ajoutés à votre portefeuille.', url('portefeuille')
                 );
                 return ['status' => 'confirmed', 'already' => false, 'user_id' => (int) $p['user_id']];
             }

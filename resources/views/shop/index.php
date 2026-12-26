@@ -1,6 +1,6 @@
 <?php page_script('shop.js'); ?>
 <header class="page-head"><div><span class="eyebrow">Boutique</span><h1>Acheter des Ravs</h1></div>
-  <div class="page-head-actions"><span class="chip chip-static"><?= icon('coin', 'ic-coin') ?> <b data-bind="coins"><?= coins($wallet['available']) ?></b> Coins</span></div></header>
+  <div class="page-head-actions"><span class="chip chip-static"><?= icon('coin', 'ic-coin') ?> <b data-bind="coins"><?= coins($wallet['available']) ?></b> Ravs</span></div></header>
 
 <div class="notice notice-info"><?= icon('info') ?>
   <p><strong>Mode simulation.</strong> Les paiements sont simulés : aucun argent réel n'est débité. Le crédit suit pourtant le circuit complet — commande, confirmation signée du prestataire vérifiée par le serveur, crédit idempotent.</p></div>
@@ -40,7 +40,7 @@
       <?php if (!$orders['rows']): ?><p class="muted small">Aucun achat pour le moment.</p><?php else: ?>
       <ul class="orders" id="ordersList">
         <?php foreach ($orders['rows'] as $o): ?>
-        <li><div><b><?= coins($o['coins']) ?> Coins</b><span class="muted small"><?= fmt_date($o['created_at']) ?> · <?= e($o['method_label']) ?></span><code class="ref"><?= e($o['reference']) ?></code></div>
+        <li><div><b><?= coins($o['coins']) ?> Ravs</b><span class="muted small"><?= fmt_date($o['created_at']) ?> · <?= e($o['method_label']) ?></span><code class="ref"><?= e($o['reference']) ?></code></div>
           <div class="order-right"><b><?= number_format($o['amount_xaf'], 0, ',', ' ') ?> FCFA</b><span class="badge badge-<?= e($o['status']) ?>"><?= ['pending' => 'En attente', 'confirmed' => 'Confirmé', 'failed' => 'Échoué', 'cancelled' => 'Annulé', 'refunded' => 'Remboursé'][$o['status']] ?? e($o['status']) ?></span></div></li>
         <?php endforeach; ?>
       </ul>

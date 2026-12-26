@@ -60,7 +60,7 @@ $bottom = ['home', 'ranking', 'shop', 'social', 'profile'];
           </span>
         </span>
       </a>
-      <a class="chip coin-chip" href="<?= url('portefeuille') ?>" title="Coins disponibles" aria-label="Solde : <?= coins($wallet['available']) ?> Coins">
+      <a class="chip coin-chip" href="<?= url('portefeuille') ?>" title="Ravs disponibles" aria-label="Solde : <?= coins($wallet['available']) ?> Ravs">
         <?= icon('coin', 'ic-coin') ?><b data-bind="coins"><?= coins($wallet['available']) ?></b>
       </a>
       <div class="menu-wrap">

@@ -19,7 +19,7 @@ $pr = $profile['progress']; $st = $profile['stats'];
   </div>
   <div class="profile-actions">
     <?php if ($isMe): ?>
-      <span class="chip chip-static"><?= icon('coin', 'ic-coin') ?> <b><?= coins($wallet['available']) ?></b> Coins</span>
+      <span class="chip chip-static"><?= icon('coin', 'ic-coin') ?> <b><?= coins($wallet['available']) ?></b> Ravs</span>
       <a class="btn btn-ghost btn-sm" href="<?= url('parametres') ?>"><?= icon('sliders') ?> Modifier</a>
     <?php elseif ($relation === 'none'): ?>
       <button class="btn btn-primary btn-sm" type="button" data-add-friend="<?= (int) $profile['id'] ?>"><?= icon('plus') ?> Ajouter en ami</button>

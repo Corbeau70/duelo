@@ -16,7 +16,7 @@ $illustration = upload_image('games', $game['illustration'] ?? null); // null ->
       <li><?= icon('shield') ?><span>Résultats <b>validés par le serveur</b></span></li>
     </ul>
     <?php if ($user && $wallet): ?>
-      <div class="wallet-line"><span class="muted small">Votre solde</span><b><?= icon('coin', 'ic-coin') ?> <span data-bind="coins"><?= coins($wallet['available']) ?></span> Coins</b>
+      <div class="wallet-line"><span class="muted small">Votre solde</span><b><?= icon('coin', 'ic-coin') ?> <span data-bind="coins"><?= coins($wallet['available']) ?></span> Ravs</b>
         <span class="muted small">Niveau <b data-bind="level"><?= (int) $user['current_level'] ?></b></span></div>
     <?php endif; ?>
   </div>

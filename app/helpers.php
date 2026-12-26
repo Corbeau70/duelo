@@ -27,6 +27,9 @@ function coins(int|string|null $n): string
 
 function icon(string $name, string $class = ''): string
 {
+    if ($name === 'coin') {
+        return '<img class="ic ' . e($class) . '" src="' . e(asset('img/piece.webp')) . '" alt="" aria-hidden="true" loading="lazy">';
+    }
     return '<svg class="ic ' . e($class) . '" aria-hidden="true" focusable="false"><use href="#i-' . e($name) . '"/></svg>';
 }
 

@@ -53,7 +53,7 @@ foreach ($seq as $i => [$c, $k]) { $row = 5 - $h[$c]; $h[$c]++; $discs[] = [$c, 
         <div class="rank-mini-body">
           <h3>File <?= e($q['name']) ?></h3>
           <p class="muted small">Dès le niveau <?= (int) $q['min_level'] ?></p>
-          <p class="rank-stake-sm"><?= icon('coin', 'ic-coin') ?><b><?= coins($q['entry_amount']) ?></b> Coins</p>
+          <p class="rank-stake-sm"><?= icon('coin', 'ic-coin') ?><b><?= coins($q['entry_amount']) ?></b> Ravs</p>
         </div>
       </article>
     <?php endforeach; ?>

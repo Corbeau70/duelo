@@ -17,7 +17,7 @@ $afford = !empty($q['affordable']);
       <p class="muted small">Niveau <?= (int) $q['min_level'] ?> minimum</p>
     </div>
   </header>
-  <div class="rank-stake"><?= icon('coin', 'ic-coin') ?><b><?= coins($q['entry_amount']) ?></b><span>Coins engagés</span></div>
+  <div class="rank-stake"><?= icon('coin', 'ic-coin') ?><b><?= coins($q['entry_amount']) ?></b><span>Ravs engagés</span></div>
   <p class="rank-reward small">Gain potentiel <b><?= coins($q['entry_amount'] * 2) ?></b> Coins · <?= number_format($q['entry_amount'] / (int) \App\Core\Config::get('app.coin_rate'), 0, ',', ' ') ?> FCFA</p>
   <?php if (!$user): ?>
     <a class="btn btn-ghost btn-block" href="<?= url('inscription') ?>">Créer un compte pour jouer</a>
