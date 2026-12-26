@@ -4,7 +4,7 @@ declare(strict_types=1);
 use App\Controllers\{
     AuthController, GameController, InternalController, MatchController, NotificationController,
     QueueController, RankingController, RealtimeController, ShopController, SocialController,
-    UserController, WalletController
+    UserController, WalletController, WithdrawalController
 };
 use App\Core\Router;
 
@@ -47,7 +47,18 @@ return function (Router $r): void {
     $r->get("$v/shop/orders", [ShopController::class, 'orders'], ['auth']);
     $r->get("$v/shop/orders/{id:\d+}", [ShopController::class, 'order'], ['auth']);
     $r->post("$v/shop/orders/{id:\d+}/simulate", [ShopController::class, 'simulate'], ['auth']);
+    $r->post("$v/shop/orders/{id:\d+}/refresh", [ShopController::class, 'refresh'], ['auth']);
     $r->post("$v/shop/webhook/{provider}", [ShopController::class, 'webhook'], ['nocsrf']);
+    $r->get("$v/shop/webhook/{provider}", [ShopController::class, 'webhookPing'], ['nocsrf']);
+
+    // Retraits (Coins → FCFA)
+    $r->post("$v/shop/withdrawals/quote", [WithdrawalController::class, 'quote'], ['auth']);
+    $r->post("$v/shop/withdrawals", [WithdrawalController::class, 'create'], ['auth', 'rate:withdraw:10:600']);
+    $r->get("$v/shop/withdrawals", [WithdrawalController::class, 'index'], ['auth']);
+    $r->get("$v/shop/withdrawals/{id:\d+}", [WithdrawalController::class, 'show'], ['auth']);
+    $r->post("$v/shop/withdrawals/{id:\d+}/refresh", [WithdrawalController::class, 'refresh'], ['auth']);
+    $r->post("$v/shop/withdrawals/{id:\d+}/retry", [WithdrawalController::class, 'retry'], ['auth', 'rate:withdrawretry:10:600']);
+    $r->post("$v/shop/withdrawals/{id:\d+}/cancel", [WithdrawalController::class, 'cancel'], ['auth']);
 
     // Files d'attente
     $r->get("$v/queues/current", [QueueController::class, 'current'], ['auth']);

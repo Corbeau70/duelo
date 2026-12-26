@@ -9,10 +9,13 @@ return [
     'debug'  => Env::bool('APP_DEBUG', false),
     'secret' => Env::get('APP_SECRET', 'change-me'),
 
-    // Économie (configurable — RG-004)
-    'coin_rate'        => Env::int('COIN_RATE', 17),
-    'min_purchase_xaf' => 100,
-    'max_purchase_xaf' => 500000,
+    // Économie (configurable — RG-004) : dépôt 1 FCFA = 17 Coins, retrait 19 Coins = 1 FCFA
+    'coin_rate'          => Env::int('COIN_RATE', 17),
+    'min_purchase_xaf'   => 500,
+    'max_purchase_xaf'   => 500000,
+    'coin_withdraw_rate' => Env::int('COIN_WITHDRAW_RATE', 19),
+    'min_withdraw_coins' => Env::int('MIN_WITHDRAW_COINS', 48000),
+    'max_withdraw_coins' => Env::int('MAX_WITHDRAW_COINS', 950000),
 
     // Règles
     'reconnect_seconds'   => Env::int('RECONNECT_SECONDS', 30),   // PA-001
@@ -31,6 +34,7 @@ return [
     // Interrupteurs fonctionnels (contraintes juridiques — CDC technique §15)
     'features' => [
         'payments'           => Env::bool('PAYMENTS_ENABLED', true),
+        'withdrawals'        => Env::bool('WITHDRAWALS_ENABLED', true),
         'paid_matches'       => Env::bool('PAID_MATCHES_ENABLED', true),
         'email_verification' => Env::bool('REQUIRE_EMAIL_VERIFICATION', false),
         'mail_simulation'    => Env::bool('MAIL_SIMULATION', true),

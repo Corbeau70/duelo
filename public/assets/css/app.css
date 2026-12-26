@@ -86,6 +86,7 @@ code.ref{font:500 .78rem ui-monospace,Consolas,monospace;color:var(--tx-3);word-
 .badge{display:inline-block;padding:2px 10px;border-radius:8px;font:600 .74rem var(--f-d);letter-spacing:.04em;background:rgba(255,255,255,.08);color:var(--tx-2)}
 .badge-win,.badge-confirmed{background:rgba(25,211,149,.14);color:var(--jade)}.badge-loss,.badge-failed{background:rgba(255,93,122,.14);color:#FF8CA0}
 .badge-draw,.badge-pending{background:rgba(255,203,61,.14);color:var(--gold)}.badge-cancelled,.badge-refunded{background:rgba(255,255,255,.08);color:var(--tx-2)}
+.badge-processing,.badge-completed{background:rgba(84,170,255,.14);color:#8FC3FF}
 .chip{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:6px;background:var(--s1);border:1px solid var(--line);color:var(--tx);text-decoration:none!important;white-space:nowrap}
 a.chip:hover{background:var(--s2)}.chip-static{height:40px;font-size:.92rem}
 .rank-pill{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:8px;font:700 .85rem var(--f-d);color:#071022;background:var(--rk,#A3AEC4)}
@@ -102,6 +103,7 @@ a.chip:hover{background:var(--s2)}.chip-static{height:40px;font-size:.92rem}
 
 /* ---------- Formulaires ---------- */
 .form{display:grid;gap:16px}
+[hidden]{display:none!important}   /* l'attribut hidden doit gagner sur toute règle d'affichage auteur (ex. .field{display:grid}) */
 .field{display:grid;gap:6px}
 .field label,fieldset legend{font:600 .88rem var(--f-d);letter-spacing:.03em;color:var(--tx)}
 input[type=text],input[type=email],input[type=password],input[type=number],input[type=search],input[type=file],select{width:100%;min-height:48px;padding:0 14px;border-radius:6px;background:var(--bg-2);border:1px solid var(--line-2);color:var(--tx);font:400 1rem var(--f-b);transition:border-color .2s,box-shadow .2s}
@@ -423,9 +425,13 @@ dialog.dialog::backdrop{background:rgba(3,6,14,.72);backdrop-filter:blur(5px)}
 .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .preset{min-height:52px;border-radius:6px;background:var(--bg-2);border:1px solid var(--line-2);color:var(--tx);font:700 1rem var(--f-d);cursor:pointer;transition:all .2s}.preset small{color:var(--tx-3);font-weight:500}
 .preset:hover,.preset.is-active{border-color:var(--gold);background:rgba(255,203,61,.1);color:var(--gold)}
-.amount-field{position:relative}.amount-field input{font:700 1.5rem var(--f-d);min-height:60px;padding-right:78px}.suffix{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--tx-3);font:600 .9rem var(--f-d)}
+.amount-field{position:relative}.amount-field input{font:700 1.5rem var(--f-d);min-height:60px;padding-right:78px; width: 100%;}.suffix{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--tx-3);font:600 .9rem var(--f-d)}
 .convert{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;border-radius:8px;background:linear-gradient(180deg,rgba(255,203,61,.14),rgba(255,203,61,.04));border:1px solid rgba(255,203,61,.35)}
 .convert b{display:inline-flex;align-items:center;gap:8px;font:700 2rem var(--f-d);color:var(--gold);font-variant-numeric:tabular-nums}.convert b .ic{width:28px;height:28px}
+.fee-break{display:grid;gap:6px;padding:12px 14px;border-radius:8px;background:var(--bg-2);border:1px solid var(--line-2)}
+.fee-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font:500 .92rem var(--f-d);color:var(--tx-2)}
+.fee-row b{font-variant-numeric:tabular-nums;color:var(--tx)}
+.fee-row.fee-total{border-top:1px solid var(--line-2);padding-top:8px;color:var(--tx)}.fee-row.fee-total b{color:var(--gold)}
 fieldset.methods{border:0;margin:0;padding:0;display:grid;gap:10px}fieldset legend{padding:0;margin-bottom:8px}
 .method{display:block;cursor:pointer}.method input{position:absolute;opacity:0}.method-in{display:flex;flex-direction:column;gap:1px;padding:13px 16px;border-radius:6px;background:var(--bg-2);border:1px solid var(--line-2);transition:all .2s}
 .method-in small{color:var(--tx-3)}.method input:checked+.method-in{border-color:var(--jade);background:rgba(25,211,149,.09);box-shadow:0 0 0 1px var(--jade)}.method input:focus-visible+.method-in{outline:2px solid var(--azure);outline-offset:2px}
