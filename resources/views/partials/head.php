@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070B16">
 <meta name="color-scheme" content="dark">
 <meta name="csrf-token" content="<?= e(Auth::csrf()) ?>">
-<link rel="shortcut icon" href="public\uploads\logo\logo.webp" type="image/webp">
+<link rel="shortcut icon" href="public\assets\img\logo.webp" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=Carter+One&display=swap">
