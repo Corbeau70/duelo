@@ -425,7 +425,7 @@ dialog.dialog::backdrop{background:rgba(3,6,14,.72);backdrop-filter:blur(5px)}
 .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .preset{min-height:52px;border-radius:6px;background:var(--bg-2);border:1px solid var(--line-2);color:var(--tx);font:700 1rem var(--f-d);cursor:pointer;transition:all .2s}.preset small{color:var(--tx-3);font-weight:500}
 .preset:hover,.preset.is-active{border-color:var(--gold);background:rgba(255,203,61,.1);color:var(--gold)}
-.amount-field{position:relative}.amount-field input{font:700 1.5rem var(--f-d);min-height:60px;padding-right:78px}.suffix{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--tx-3);font:600 .9rem var(--f-d)}
+.amount-field{position:relative}.amount-field input{font:700 1.5rem var(--f-d);min-height:60px;padding-right:78px; width: 100%;}.suffix{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--tx-3);font:600 .9rem var(--f-d)}
 .convert{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;border-radius:8px;background:linear-gradient(180deg,rgba(255,203,61,.14),rgba(255,203,61,.04));border:1px solid rgba(255,203,61,.35)}
 .convert b{display:inline-flex;align-items:center;gap:8px;font:700 2rem var(--f-d);color:var(--gold);font-variant-numeric:tabular-nums}.convert b .ic{width:28px;height:28px}
 .fee-break{display:grid;gap:6px;padding:12px 14px;border-radius:8px;background:var(--bg-2);border:1px solid var(--line-2)}
