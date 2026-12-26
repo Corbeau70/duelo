@@ -187,7 +187,7 @@
       ov.classList.toggle('is-min', Q.min);
       ov.innerHTML = `<div class="queue-card" role="dialog" aria-modal="${Q.min ? 'false' : 'true'}" aria-labelledby="qTitle">
         <div class="radar"><i></i><i></i><i></i><div class="rank-emblem rk-${esc(entry.queue_name.toLowerCase())}"><span>${esc(entry.queue_name)}</span></div></div>
-        <div class="queue-text"><h2 id="qTitle">Recherche d'un adversaire…</h2><p class="muted">Vos Coins sont <b>réservés</b> : ils ne sont débités qu'au début de la partie.</p></div>
+        <div class="queue-text"><h2 id="qTitle">Recherche d'un adversaire…</h2><p class="muted">Vos Ravs sont <b>réservés</b> : ils ne sont débités qu'au début de la partie.</p></div>
         <div class="queue-time" id="qTime" aria-live="off">00:00</div>
         <div class="queue-facts"><div><small>Jeu</small><b>${esc(entry.game_name)}</b></div><div><small>File</small><b>${esc(entry.queue_name)}</b></div><div><small>Engagé</small><b>${fmt(entry.entry_amount)}</b></div></div>
         <div class="queue-actions"><button class="btn btn-ghost btn-sm" id="qMin" type="button">${icon('minimize')} <span>${Q.min ? 'Agrandir' : 'Réduire'}</span></button><button class="btn btn-danger btn-sm" id="qCancel" type="button">Annuler la recherche</button></div></div>`;
@@ -217,7 +217,7 @@
   }
   async function cancelQueue() {
     const b = $('#qCancel'); b && b.classList.add('is-busy');
-    try { await api('/queues/current', { method: 'DELETE' }); hideQueue(); toast('ok', 'Recherche annulée', 'Vos Coins ont été libérés.'); refreshSoon(); }
+    try { await api('/queues/current', { method: 'DELETE' }); hideQueue(); toast('ok', 'Recherche annulée', 'Vos Ravs ont été libérés.'); refreshSoon(); }
     catch (e) {
       if (e.code === 'already_matched' || e.code === 'no_entry') { pollQueue(); } else toast('err', 'Annulation impossible', e.message);
       b && b.classList.remove('is-busy');
@@ -283,7 +283,7 @@
   RT.on('invitation:new', (p) => {
     if (onMatchPage()) return;
     const secs = Math.max(5, Math.round((p.expires_at_ms - Date.now()) / 1000));
-    toast('info', p.from + ' vous invite à jouer', `${p.game} · file ${p.queue} · ${fmt(p.amount)} Coins (niveau ${p.min_level}+)`, {
+    toast('info', p.from + ' vous invite à jouer', `${p.game} · file ${p.queue} · ${fmt(p.amount)} Ravs (niveau ${p.min_level}+)`, {
       timeout: secs * 1000, actions: [
         { label: 'Accepter', cls: 'btn-primary', onClick: async () => { try { const r = await api(`/invitations/${p.invitation_id}/accept`, { method: 'POST' }); goMatch(r.match_id); } catch (e) { toast('err', 'Invitation', e.message); } } },
         { label: 'Refuser', onClick: () => api(`/invitations/${p.invitation_id}/reject`, { method: 'POST' }).catch(() => {}) },

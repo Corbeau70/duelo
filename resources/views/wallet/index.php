@@ -2,8 +2,8 @@
 $filters = ['' => 'Tout', 'purchase_credit' => 'Achats', 'reservation' => 'Réservations', 'reservation_release' => 'Libérations', 'match_entry' => 'Engagements', 'match_reward' => 'Gains', 'match_refund' => 'Remboursements'];
 $total = $summary['available'] + $summary['reserved'] + $summary['engaged'];
 ?>
-<header class="page-head"><div><span class="eyebrow">Portefeuille</span><h1>Mes Coins</h1></div>
-  <div class="page-head-actions"><a class="btn btn-gold" href="<?= url('boutique') ?>"><?= icon('plus') ?> Acheter des Coins</a></div></header>
+<header class="page-head"><div><span class="eyebrow">Portefeuille</span><h1>Mes Ravs</h1></div>
+  <div class="page-head-actions"><a class="btn btn-gold" href="<?= url('boutique') ?>"><?= icon('plus') ?> Acheter des Ravs</a></div></header>
 
 <section class="tiles" aria-label="Soldes">
   <article class="tile tile-main"><span class="tile-label">Disponibles</span><b class="tile-val"><?= icon('coin', 'ic-coin') ?><span data-bind="coins"><?= coins($summary['available']) ?></span></b><span class="muted small">Utilisables librement</span></article>

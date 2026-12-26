@@ -20,7 +20,7 @@
   update();
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const steps = ['Commande enregistrée', 'Connexion au prestataire', 'Validation du paiement', 'Confirmation vérifiée par le serveur', 'Crédit des Coins'];
+  const steps = ['Commande enregistrée', 'Connexion au prestataire', 'Validation du paiement', 'Confirmation vérifiée par le serveur', 'Crédit des Ravs'];
   const stepsHtml = (state) => `<ol class="pay-steps">${steps.map((s, i) => `<li class="${i < state ? 'is-done' : i === state ? 'is-active' : ''}"><span class="dotx">${i < state ? icon('check') : ''}</span>${esc(s)}</li>`).join('')}</ol>`;
 
   form.addEventListener('submit', async (e) => {
@@ -34,7 +34,7 @@
 
     body.innerHTML = `<h2 id="payTitle">Paiement ${esc(order.method_label)}</h2>
       <p class="muted">Mode simulation — aucun débit réel. Référence <code class="ref">${esc(order.reference)}</code></p>
-      <p><b>${fmt(order.amount_xaf)} FCFA</b> → <b class="pos">${fmt(order.coins)} Coins</b></p><div id="payState">${stepsHtml(1)}</div>`;
+      <p><b>${fmt(order.amount_xaf)} FCFA</b> → <b class="pos">${fmt(order.coins)} Ravs</b></p><div id="payState">${stepsHtml(1)}</div>`;
     if (!dlg.open) dlg.showModal();
     dlg.addEventListener('cancel', (c) => c.preventDefault(), { once: true });   // pas de fermeture pendant le traitement
     const state = $('#payState');
@@ -46,7 +46,7 @@
       state.innerHTML = stepsHtml(4); await sleep(500);
       if (done.status !== 'confirmed') throw new Error('Paiement non confirmé.');
       body.innerHTML = `<div class="pay-success"><div class="big-ic is-ok">${icon('check')}</div>
-        <h2 id="payTitle">Paiement confirmé</h2><div class="gain">+ ${fmt(done.coins)} Coins</div>
+        <h2 id="payTitle">Paiement confirmé</h2><div class="gain">+ ${fmt(done.coins)} Ravs</div>
         <p class="muted">Votre portefeuille a été crédité. Référence <code class="ref">${esc(done.reference)}</code></p>
         <div class="dialog-actions"><a class="btn btn-ghost" href="${window.Duelo.url('portefeuille')}">Voir le portefeuille</a><button class="btn btn-primary" id="payDone" type="button">Continuer</button></div></div>`;
       $('#payDone').addEventListener('click', () => location.reload());

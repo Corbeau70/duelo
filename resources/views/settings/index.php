@@ -45,7 +45,7 @@
 
   <section class="card danger-zone">
     <h2 class="h-sm">Zone sensible</h2>
-    <p class="muted">La suppression de votre compte est définitive : votre profil est anonymisé et les Coins restants sont perdus. Elle est impossible pendant une partie ou une recherche d'adversaire.</p>
+    <p class="muted">La suppression de votre compte est définitive : votre profil est anonymisé et les Ravs restants sont perdus. Elle est impossible pendant une partie ou une recherche d'adversaire.</p>
     <button class="btn btn-danger btn-sm" type="button" id="deleteBtn"><?= icon('trash') ?> Supprimer mon compte</button>
   </section>
 </div>

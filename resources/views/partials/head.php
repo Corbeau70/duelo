@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?= e(!empty($title) ? $title . ' · ' . Config::get('app.name') : Config::get('app.name') . ' — Duels de jeux de société en ligne') ?></title>
-<meta name="description" content="Affrontez des joueurs de votre niveau en temps réel, gagnez des Coins et grimpez dans les classements saisonniers.">
+<meta name="description" content="Affrontez des joueurs de votre niveau en temps réel, gagnez des Ravs et grimpez dans les classements saisonniers.">
 <meta name="theme-color" content="#070B16">
 <meta name="color-scheme" content="dark">
 <meta name="csrf-token" content="<?= e(Auth::csrf()) ?>">

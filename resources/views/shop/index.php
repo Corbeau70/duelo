@@ -1,5 +1,5 @@
 <?php page_script('shop.js'); ?>
-<header class="page-head"><div><span class="eyebrow">Boutique</span><h1>Acheter des Coins</h1></div>
+<header class="page-head"><div><span class="eyebrow">Boutique</span><h1>Acheter des Ravs</h1></div>
   <div class="page-head-actions"><span class="chip chip-static"><?= icon('coin', 'ic-coin') ?> <b data-bind="coins"><?= coins($wallet['available']) ?></b> Coins</span></div></header>
 
 <div class="notice notice-info"><?= icon('info') ?>
@@ -16,8 +16,8 @@
       </div>
       <div class="field"><label for="amount">Ou saisissez librement</label>
         <div class="amount-field"><input id="amount" name="amount" type="number" inputmode="numeric" min="<?= $min ?>" max="<?= $max ?>" step="1" value="1000" required><span class="suffix">FCFA</span></div></div>
-      <div class="convert" aria-live="polite"><span class="muted">Vous recevrez</span><b><?= icon('coin', 'ic-coin') ?><span id="coinsOut">17 000</span></b><span class="muted">Coins</span></div>
-      <p class="hint">1 FCFA = <?= $rate ?> Coins · de <?= number_format($min, 0, ',', ' ') ?> à <?= number_format($max, 0, ',', ' ') ?> FCFA par commande.</p>
+      <div class="convert" aria-live="polite"><span class="muted">Vous recevrez</span><b><?= icon('coin', 'ic-coin') ?><span id="coinsOut">17 000</span></b><span class="muted">Ravs</span></div>
+      <p class="hint">1 FCFA = <?= $rate ?> Ravs · de <?= number_format($min, 0, ',', ' ') ?> à <?= number_format($max, 0, ',', ' ') ?> FCFA par commande.</p>
       <fieldset class="methods"><legend>Moyen de paiement</legend>
         <?php $first = true; foreach ($methods as $key => $m): ?>
           <label class="method"><input type="radio" name="method" value="<?= e($key) ?>" <?= $first ? 'checked' : '' ?>><span class="method-in"><b><?= e($m['label']) ?></b><small><?= e($m['hint']) ?></small></span></label>
@@ -31,7 +31,7 @@
   <aside class="shop-side">
     <section class="card">
       <h2 class="h-sm">Engagement par file</h2>
-      <table class="mini-table"><thead><tr><th>File</th><th>Niveau</th><th>Coins</th><th>≈ FCFA</th></tr></thead><tbody>
+      <table class="mini-table"><thead><tr><th>File</th><th>Niveau</th><th>Ravs</th><th>≈ FCFA</th></tr></thead><tbody>
         <?php foreach ($queues as $q): ?><tr><td><span class="rank-pill <?= rank_class($q['name']) ?>"><?= e($q['name']) ?></span></td><td><?= $q['min_level'] ?></td><td><?= coins($q['entry_amount']) ?></td><td><?= number_format($q['entry_amount'] / $rate, 0, ',', ' ') ?></td></tr><?php endforeach; ?>
       </tbody></table>
     </section>

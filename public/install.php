@@ -102,7 +102,7 @@ if ($action === 'install' || $action === 'reset') {
                     Database::run("INSERT INTO friendships (requester_id, receiver_id, pair_key, status, created_at, updated_at) VALUES (?, ?, ?, 'accepted', ?, ?)", [$ids[0], $ids[1], $key, $now, $now]);
                 }
             }
-            $log[] = 'Comptes de démonstration créés (Joueur1 / Joueur2, 200 000 Coins, niveau ' . ExperienceService::levelFromXp($xp) . ').';
+            $log[] = 'Comptes de démonstration créés (Joueur1 / Joueur2, 200 000 Ravs, niveau ' . ExperienceService::levelFromXp($xp) . ').';
         }
         @file_put_contents($lock, gmdate('c'));
         $done = true;
@@ -146,7 +146,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td{padding:6px 0;borde
   <p>Paramètres lus dans <code>.env</code> : base <code><?= htmlspecialchars((string) $cfg['name']) ?></code> sur <code><?= htmlspecialchars($cfg['host'] . ':' . $cfg['port']) ?></code>, utilisateur <code><?= htmlspecialchars((string) $cfg['user']) ?></code>.</p>
   <p>L'installation crée la base, les tables, le jeu Puissance 4 et ses 7 files (F → S), puis la première saison.</p>
   <form method="post">
-    <label><input type="checkbox" name="demo" value="1" checked> Créer deux comptes de démonstration (200 000 Coins, niveau 30)</label>
+    <label><input type="checkbox" name="demo" value="1" checked> Créer deux comptes de démonstration (200 000 Ravs, niveau 30)</label>
     <button name="action" value="install" type="submit"><?= $installed ? "Relancer l'installation" : 'Installer' ?></button>
     <?php if ($isLocal): ?><button class="ghost" name="action" value="reset" type="submit" onclick="return confirm('Supprimer toute la base et repartir de zéro ?')">Tout réinitialiser</button><?php endif; ?>
   </form>

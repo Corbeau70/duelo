@@ -74,9 +74,9 @@ function rank_class(string $name): string
 function tx_label(string $type): string
 {
     return [
-        'purchase_credit'     => 'Achat de Coins',
+        'purchase_credit'     => 'Achat de Ravs',
         'reservation'         => 'Réservation (file d\'attente)',
-        'reservation_release' => 'Libération de Coins',
+        'reservation_release' => 'Libération de Ravs',
         'match_entry'         => 'Engagement dans une partie',
         'match_reward'        => 'Gain après victoire',
         'match_refund'        => 'Remboursement (match nul)',

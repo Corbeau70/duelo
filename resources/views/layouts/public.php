@@ -31,7 +31,7 @@
     </div>
     <p class="muted small legal">
       <?= icon('info', 'ic-sm') ?>
-      Les achats de Coins et les parties avec engagement sont soumis à une validation juridique préalable au Gabon.
+      Les achats de Ravs et les parties avec engagement sont soumis à une validation juridique préalable au Gabon.
       Les paiements affichés ici sont <strong>simulés</strong> (aucun débit réel).
       <a href="<?= url('conditions') ?>">Conditions d'utilisation</a>
     </p>

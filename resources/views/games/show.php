@@ -30,7 +30,7 @@ $illustration = upload_image('games', $game['illustration'] ?? null); // null ->
   <section class="section-tight" aria-labelledby="queues-title">
     <header class="section-head-sm">
       <h2 id="queues-title">Choisissez votre file</h2>
-      <p class="muted">L'engagement est fixé par la file. Vos Coins sont <b>réservés</b> pendant la recherche et libérés si vous annulez.</p>
+      <p class="muted">L'engagement est fixé par la file. Vos Ravs sont <b>réservés</b> pendant la recherche et libérés si vous annulez.</p>
     </header>
     <?php if (!\App\Core\Config::get('app.features.paid_matches')): ?>
       <div class="notice notice-warn"><?= icon('info') ?><p>Les parties avec engagement sont momentanément désactivées en attendant la validation réglementaire.</p></div>

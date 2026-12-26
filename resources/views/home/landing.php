@@ -11,14 +11,14 @@ foreach ($seq as $i => [$c, $k]) { $row = 5 - $h[$c]; $h[$c]++; $discs[] = [$c, 
   <div class="hero-copy">
     <span class="pill pill-live"><i class="live-dot"></i> Duels en temps réel</span>
     <h1>Chaque partie est <em>un duel.</em></h1>
-    <p class="lead">Affrontez des joueurs de votre niveau, gagnez des Coins et grimpez de la file <b>F</b> jusqu'à la légendaire file <b>S</b>. Des saisons de <?= (int) Config::get('app.season_days') ?> jours, un classement qui repart de zéro à chaque fois.</p>
+    <p class="lead">Affrontez des joueurs de votre niveau, gagnez des Ravs et grimpez de la file <b>F</b> jusqu'à la légendaire file <b>S</b>. Des saisons de <?= (int) Config::get('app.season_days') ?> jours, un classement qui repart de zéro à chaque fois.</p>
     <div class="hero-cta">
       <a class="btn btn-primary btn-lg" href="<?= url('inscription') ?>">Créer mon compte <?= icon('arrow-right') ?></a>
       <a class="btn btn-ghost btn-lg" href="#jeux">Découvrir les jeux</a>
     </div>
     <ul class="hero-stats">
       <li><b>7</b><span>files par niveau</span></li>
-      <li><b>1 FCFA = <?= $rate ?></b><span>Coins</span></li>
+      <li><b>1 FCFA = <?= $rate ?></b><span>Ravs</span></li>
       <li><b><?= (int) Config::get('app.season_days') ?> jours</b><span>par saison</span></li>
     </ul>
   </div>
@@ -37,7 +37,7 @@ foreach ($seq as $i => [$c, $k]) { $row = 5 - $h[$c]; $h[$c]++; $discs[] = [$c, 
   <header class="section-head"><span class="eyebrow">Comment ça marche</span><h2>De l'inscription à la victoire en quatre étapes</h2></header>
   <ol class="steps">
     <li><span class="step-n">1</span><?= icon('user') ?><h3>Créez votre compte</h3><p>Pseudonyme, e-mail et mot de passe : votre portefeuille et votre progression sont créés automatiquement.</p></li>
-    <li><span class="step-n">2</span><?= icon('coin') ?><h3>Rechargez en Coins</h3><p>1 FCFA = <?= $rate ?> Coins. Le crédit est automatique dès que le paiement est confirmé par le serveur.</p></li>
+    <li><span class="step-n">2</span><?= icon('coin') ?><h3>Rechargez en Ravs</h3><p>1 FCFA = <?= $rate ?> Ravs. Le crédit est automatique dès que le paiement est confirmé par le serveur.</p></li>
     <li><span class="step-n">3</span><?= icon('swords') ?><h3>Rejoignez une file</h3><p>Chaque file a son engagement fixe. Le système vous associe à un adversaire de la même file en quelques secondes.</p></li>
     <li><span class="step-n">4</span><?= icon('trophy') ?><h3>Gagnez et progressez</h3><p>Le vainqueur remporte les deux engagements. Chaque partie rapporte de l'XP pour débloquer les files supérieures.</p></li>
   </ol>

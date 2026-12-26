@@ -123,7 +123,7 @@
     <span class="invite-game-cta" aria-hidden="true">${icon('arrow-right')}</span></button>`;
 
   const queueBtn = (q) => `<button class="invite-q" type="button" data-q="${q.id}" ${q.locked || !q.affordable ? 'disabled' : ''}>
-      <span class="rank-pill rk-${q.name.toLowerCase()}">${esc(q.name)}</span><span class="grow"><b>File ${esc(q.name)}</b><small class="muted">Niveau ${q.min_level} · ${fmt(q.entry_amount)} Coins</small></span>
+      <span class="rank-pill rk-${q.name.toLowerCase()}">${esc(q.name)}</span><span class="grow"><b>File ${esc(q.name)}</b><small class="muted">Niveau ${q.min_level} · ${fmt(q.entry_amount)} Ravs</small></span>
       <small class="muted">${q.locked ? 'Verrouillée' : !q.affordable ? 'Solde insuffisant' : 'Inviter'}</small></button>`;
 
   function showGameStep() {

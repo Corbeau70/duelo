@@ -210,7 +210,7 @@
   let pop = null;
   function showPop(p) {
     pop = p; el.pop.hidden = false;
-    el.pop.innerHTML = `<div><b>${esc(p.requester)} demande une revanche</b><p class="muted small" style="margin:4px 0 0">Même jeu, même file, même engagement (${fmt(S.match.entry_amount)} Coins).</p></div>
+    el.pop.innerHTML = `<div><b>${esc(p.requester)} demande une revanche</b><p class="muted small" style="margin:4px 0 0">Même jeu, même file, même engagement (${fmt(S.match.entry_amount)} Ravs).</p></div>
       <div class="bar"><i id="popBar"></i></div><div class="row"><button class="btn btn-ghost" id="popNo" type="button">Refuser</button><button class="btn btn-gold" id="popYes" type="button">Accepter</button></div>`;
     $('#popNo').addEventListener('click', async () => { hidePop(); try { await api(`/rematches/${p.rematch_id}/reject`, { method: 'POST' }); } catch (e) { /* ignoré */ } });
     $('#popYes').addEventListener('click', async () => {

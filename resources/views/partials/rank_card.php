@@ -24,7 +24,7 @@ $afford = !empty($q['affordable']);
   <?php elseif ($locked): ?>
     <div class="rank-lock"><?= icon('lock') ?><span>Niveau <?= (int) $q['min_level'] ?> requis — encore <?= (int) $q['levels_missing'] ?> niveau<?= $q['levels_missing'] > 1 ? 'x' : '' ?></span></div>
   <?php elseif (!$afford): ?>
-    <a class="btn btn-gold btn-block" href="<?= url('boutique') ?>"><?= icon('coin') ?> Acheter des Coins</a>
+    <a class="btn btn-gold btn-block" href="<?= url('boutique') ?>"><?= icon('coin') ?> Acheter des Ravs</a>
   <?php else: ?>
     <button class="btn btn-primary btn-block btn-join" type="button" data-join="<?= (int) $q['id'] ?>">REJOINDRE</button>
   <?php endif; ?>

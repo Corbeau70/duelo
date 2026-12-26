@@ -85,7 +85,7 @@ switch ($slug):
         echo '<svg class="' . e($cls) . '" viewBox="0 0 300 240" role="img" aria-label="Trophée"><path d="M95 30h110v62c0 32-24 56-55 56s-55-24-55-56V30Z" class="art-gold"/><path d="M95 48H56v14c0 22 16 38 39 40M205 48h39v14c0 22-16 38-39 40" class="art-handle"/><rect x="138" y="146" width="24" height="38" class="art-gold-d"/><rect x="104" y="184" width="92" height="22" rx="8" class="art-gold"/><path d="M150 52l8 17 19 2-14 13 4 19-17-9-17 9 4-19-14-13 19-2Z" class="art-star"/></svg>';
         break;
     case 'coin':
-        echo '<svg class="' . e($cls) . '" viewBox="0 0 300 240" role="img" aria-label="Coins"><circle cx="150" cy="120" r="82" class="art-gold"/><circle cx="150" cy="120" r="62" class="art-coin-in"/><path d="M150 82v76M126 108l24-26 24 26" class="art-coin-mark"/><ellipse cx="70" cy="196" rx="34" ry="12" class="art-gold-d"/><ellipse cx="70" cy="186" rx="34" ry="12" class="art-gold"/><ellipse cx="236" cy="206" rx="28" ry="10" class="art-gold-d"/><ellipse cx="236" cy="197" rx="28" ry="10" class="art-gold"/></svg>';
+        echo '<svg class="' . e($cls) . '" viewBox="0 0 300 240" role="img" aria-label="Ravs"><circle cx="150" cy="120" r="82" class="art-gold"/><circle cx="150" cy="120" r="62" class="art-coin-in"/><path d="M150 82v76M126 108l24-26 24 26" class="art-coin-mark"/><ellipse cx="70" cy="196" rx="34" ry="12" class="art-gold-d"/><ellipse cx="70" cy="186" rx="34" ry="12" class="art-gold"/><ellipse cx="236" cy="206" rx="28" ry="10" class="art-gold-d"/><ellipse cx="236" cy="197" rx="28" ry="10" class="art-gold"/></svg>';
         break;
     default:
         echo '<svg class="' . e($cls) . '" viewBox="0 0 300 200"><rect x="40" y="30" width="220" height="140" rx="24" class="art-board"/></svg>';
